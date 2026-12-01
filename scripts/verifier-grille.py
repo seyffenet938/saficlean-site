@@ -233,9 +233,31 @@ def controler(texte_fiche, texte_miroir):
     compare("Pièces d'eau",
             colonne_de_table(texte_fiche, "### 🚽 Les pièces d'eau", 1, 3),
             champ_du_miroir(texte_miroir, "forfaitsPieces", "prix", 4)[1:])
-    compare("Plancher d'intervention",
-            [int(re.search(r"LE PLANCHER D'INTERVENTION\s*:\s*\*\*(\d+)\s*€",
-                           texte_fiche).group(1))],
+    # 🔧 CORRIGÉ LE 01/12/2026 — cet ancrage a rendu l'instrument MUET du
+    # 25/11 au 01/12. La v5.51 a renommé « LE PLANCHER D'INTERVENTION » en
+    # « LE SEUIL D'INTERVENTION » (arbitrage du 26/11 : « un go/no-go, pas
+    # un prix »), et le `re.search` rendait None : `.group(1)` levait une
+    # AttributeError qui arrêtait le script APRÈS « Pièces d'eau ». Les
+    # contrôles 13 et 14 n'ont plus rien dit pendant six jours — ni oui,
+    # ni non. (Même panne, même semaine, côté doc : `valider-prix-propages`,
+    # réparé le 27/11 ; cette copie-ci avait été oubliée.)
+    #
+    # 🔑 La leçon est dans le MODE d'échec, pas dans le mot : un ancrage
+    #    textuel vers une fiche qu'une autre conversation réécrit DOIT
+    #    échouer en le DISANT. On accepte donc les deux mots — l'ancien
+    #    reste lu pour qu'un retour en arrière de la fiche ne casse rien —
+    #    et l'absence des deux devient un message, pas une trace de pile.
+    socle = re.search(r"LE (?:SEUIL|PLANCHER) D'INTERVENTION\s*:\s*\*\*(\d+)\s*€",
+                      texte_fiche)
+    exige(
+        socle is not None,
+        "Ni « LE SEUIL D'INTERVENTION : **150 €** » ni son "
+        "ancien nom « LE PLANCHER » ne se lisent dans la fiche. La section a "
+        "été renommée : relire 30_TARIFS et réaligner cette ancre AVANT de "
+        "croire un résultat au vert.",
+    )
+    compare("Seuil d'intervention",
+            [int(socle.group(1))],
             champ_du_miroir(texte_miroir, "NETTOYAGE_GENERAL", "plancher", 1))
 
     # 🔴 CONTRÔLE 14 — LES BASCULES DU CRAN ③, AJOUTÉ LE 12/11/2026.
