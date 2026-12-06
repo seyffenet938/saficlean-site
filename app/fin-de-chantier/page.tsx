@@ -78,8 +78,12 @@ import { getReviews } from "@/lib/reviews"
  *
  * ⛔ CE QUI EST VOLONTAIREMENT ABSENT — ne pas « réparer l'oubli » :
  *    le DÉBARRAS (prix existant, geste non outillé), la LOCATION de
- *    matériel (🔒 coût interne, absorbé dans le prix), le CRÉDIT D'IMPÔT
- *    (désactivé jusqu'à l'agrément SAP), les RIDEAUX. Motifs détaillés
+ *    matériel (🔒 coût interne, absorbé dans le prix), les RIDEAUX, et
+ *    le CRÉDIT D'IMPÔT — 🔄 dont le verrou général est LEVÉ depuis le
+ *    06/12/2026, mais qui reste absent D'ICI pour une raison propre à
+ *    cette page : l'éligibilité dépend de QUI PAIE (occupant, bailleur,
+ *    agence, syndic) et la page ne le demande jamais (#191). Il s'affiche
+ *    sous le total du TUNNEL, où la question est posée. Motifs détaillés
  *    au bas du bloc `NETTOYAGE_GENERAL`.
  */
 

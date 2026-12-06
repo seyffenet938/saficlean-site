@@ -12,7 +12,10 @@ import { getReviews } from "@/lib/reviews"
  *   Le cuir n'est plus concerné depuis le 09/10/2026 : il est autorisé.
  *   Il n'ajoute pas d'entrée ici — c'est un palier de matière sur le
  *   canapé, déjà listé, pas un service distinct.
- * - Aucune mention de crédit d'impôt (agrément SAP non obtenu).
+ * - Aucune mention de crédit d'impôt, et ça NE CHANGE PAS avec la levée
+ *   du verrou le 06/12/2026 : il s'affiche sous le total du tunnel, jamais
+ *   dans des données structurées ni une métadonnée (CLAUDE.md §0.4).
+ *   🔑 Le motif a changé, l'absence reste — ne pas « réparer l'oubli ».
  */
 
 const SITE_URL = "https://www.saficlean.fr"

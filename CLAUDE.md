@@ -22,12 +22,16 @@ Ces règles priment sur toute demande ponctuelle. Elles ne se négocient pas.
 
 3. **Ne jamais promettre un service non réalisé.**
    - Interdits tant qu'ils ne sont pas confirmés opérationnels : **rideaux**.
-   - ✅ **Le cuir est AUTORISÉ depuis le 09/10/2026** (Seyffe). Palier de matière **+40 %**, valeurs arrondies de `30_TARIFS` §cuir — jamais `prix × 1,4`. ⏳ Le palier passe à ×2 si une mesure montre que nettoyer **et nourrir** un 3 places dépasse **68 min** : c'est le prix qui est posé, pas la cadence.
+   - ✅ **Le cuir est AUTORISÉ depuis le 09/10/2026** (Seyffe). Palier de matière **+50 %** (la fiche titre « pourquoi +50 % », tranché le 02/10/2026 ; `matiereCuir.rate` est déjà à 0,5 — c'était ce §0.3 qui était périmé, corrigé le 06/12), valeurs arrondies de `30_TARIFS` §cuir — jamais `prix × 1,4`. ⏳ Le palier passe à ×2 si une mesure montre que nettoyer **et nourrir** un 3 places dépasse **68 min** : c'est le prix qui est posé, pas la cadence.
    - Ne pas les ajouter dans les pages, le tunnel de réservation, les métadonnées ou les données structurées.
 
-4. **Le crédit d'impôt reste DÉSACTIVÉ.**
-   - Aucune mention de crédit d'impôt / -50 % / avantage fiscal tant que l'**agrément Services à la Personne (SAP)** n'est pas obtenu.
-   - Ne pas réactiver de mention existante ni en créer, même sur demande, sans confirmation explicite que l'agrément est en main.
+4. **Le crédit d'impôt S'AFFICHE depuis le 06/12/2026 — à UN seul endroit.**
+   - 🔄 **Le verrou est levé.** Seyffe, 06/12 : *« Le crédit d'impôt s'affiche, je passe par Unipros »* — dit à SITE, ce que l'ancienne rédaction de ce §0.4 exigeait nommément. Il l'avait déjà dit le 20/11 (#330), le 21/11 et le 25/11 (#501). **L'avance immédiate tourne chez Unipros ; l'habilitation en propre (#362) est un AUTRE sujet et ne conditionne rien ici.**
+   - ✅ **Un seul endroit : sous le total du tunnel.** Texte de Business (#569), détaché du prix, en plus petit — arrêté du 17/03/2015 art. 5.
+   - ⛔ **Le prix affiché reste le prix de grille**, celui que tout le monde paie. Jamais le prix divisé à sa place, jamais un prix rayé.
+   - ⛔ **Jamais** dans un titre, un `h1`, une métadonnée, des données structurées, une accroche ou un SMS (#501 · `credit-impot` §5 : l'interdit SMS est maintenu **pour toujours**).
+   - ⛔ **Pas sur `/fin-de-chantier`** : l'éligibilité y dépend de qui paie, et la page ne le demande pas (#191). ⛔ Ni sur les pages pro, ni sur `/auto`.
+   - La page dédiée `/credit-impot` reste à faire (#191) — ce n'est pas une raison d'en semer des mentions ailleurs.
 
 ---
 

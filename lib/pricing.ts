@@ -51,18 +51,18 @@
 
 export const PRICING = {
   canape: {
-    fauteuil: 65,
-    "2-places": 79,
-    "3-places": 89,
-    "angle-4-5": 119,
-    "xxl-6+": 159,
+    fauteuil: 98,
+    "2-places": 119,
+    "3-places": 134,
+    "angle-4-5": 179,
+    "xxl-6+": 239,
   },
   matelas: {
-    bebe: { recto: 40, rectoVerso: 55 },
-    "1-place": { recto: 49, rectoVerso: 69 },
-    "2-places": { recto: 55, rectoVerso: 75 },
-    "queen-king": { recto: 69, rectoVerso: 89 },
-    xxl: { recto: 120, rectoVerso: 150 },
+    bebe: { recto: 60, rectoVerso: 83 },
+    "1-place": { recto: 74, rectoVerso: 104 },
+    "2-places": { recto: 83, rectoVerso: 113 },
+    "queen-king": { recto: 104, rectoVerso: 134 },
+    xxl: { recto: 180, rectoVerso: 225 },
   },
   /**
    * 🆕 CUIR — +40 %, autorisé par Seyffe le 09/10/2026.
@@ -80,19 +80,19 @@ export const PRICING = {
    * et le palier doit changer. C'est le prix qui est posé, pas la cadence.
    */
   canapeCuir: {
-    fauteuil: 100,
-    "2-places": 120,
-    "3-places": 135,
-    "angle-4-5": 180,
-    "xxl-6+": 240,
+    fauteuil: 146,
+    "2-places": 178,
+    "3-places": 200,
+    "angle-4-5": 268,
+    "xxl-6+": 358,
   },
-  chaises: { 1: 20, 2: 34, 3: 48, 4: 60, 5: 75, 6: 90, 8: 120 },
+  chaises: { 1: 30, 2: 51, 3: 72, 4: 90, 5: 113, 6: 135, 8: 180 },
   tapis: {
-    petit: 50,
-    moyen: 60,
-    grand: 79,
-    "tres-grand": 89,
-    xxl: 120,
+    petit: 75,
+    moyen: 90,
+    grand: 119,
+    "tres-grand": 134,
+    xxl: 180,
   },
   /**
    * Tapis en matière délicate (laine, soie, viscose, berbère noué main).
@@ -101,11 +101,11 @@ export const PRICING = {
    * 110,60. La fiche fait foi — on affiche ce que Seyffe facture.
    */
   tapisDelicat: {
-    petit: 75,
-    moyen: 90,
-    grand: 120,
-    "tres-grand": 135,
-    xxl: 180,
+    petit: 113,
+    moyen: 135,
+    grand: 178,
+    "tres-grand": 200,
+    xxl: 270,
   },
   /**
    * 🔴 VOIE SÈCHE — ×2, arbitré par Seyffe le 19/09/2026.
@@ -120,21 +120,25 @@ export const PRICING = {
   /**
    * 🆕 VOIE SÈCHE AU-DELÀ DE 8 m² — 30 €/m², ajouté par 30_TARIFS v4.9.
    *
-   * 🔑 Pourquoi 30 : 8 m² × 30 € = 240 €, exactement le forfait XXL. La
-   * bascule est CONTINUE, il n'y a aucun effet de seuil — c'est la règle
-   * posée le 19/09.
+   * 🔑 Pourquoi 45 : 8 m² × 45 € = 360 €, exactement le forfait XXL. La
+   * bascule est CONTINUE, il n'y a aucun effet de seuil — règle du 19/09.
+   * 🔴 ET C'EST LA SOUDURE QUI A FAILLI SAUTER. La hausse du 25/11 a
+   * majoré les forfaits (240 → 360 €) ; ce taux était resté à 30 dans la
+   * règle qui l'explique, alors que la table disait déjà 45 (v5.39). À 30,
+   * un tapis de 9 m² revenait à 270 € quand un 8 m² coûtait 360 € :
+   * **le plus grand coûtait 90 € de MOINS.** Contrôlée depuis le 06/12.
    *
    * 🔴 Ce que ça corrige : le forfait XXL couvrait « ≥ 7 m² »
    * indifféremment, donc 8 m² comme 25 m². À 12 m² le site facturait
    * 240 € quand le marché spécialiste est à ~720 €.
    */
-  tapisSecAuM2: { seuilM2: 8, prixM2: 30 },
+  tapisSecAuM2: { seuilM2: 8, prixM2: 45 },
   tapisSec: {
-    petit: 100,
-    moyen: 120,
-    grand: 158,
-    "tres-grand": 178,
-    xxl: 240,
+    petit: 150,
+    moyen: 180,
+    grand: 237,
+    "tres-grand": 267,
+    xxl: 360,
   },
   /**
    * Moquette et grande surface — 30_TARIFS v2.7 (17/09/2026).
@@ -148,8 +152,11 @@ export const PRICING = {
   moquette: {
     /**
      * 🔴 Seuil abaissé de 20 à 10 m² le 19/09/2026 (30_TARIFS v4.4).
-     * La jonction est EXACTE : 9 m² = 120 € (tapis XXL) et
-     * 10 × 12 € = 120 €. La courbe devient monotone de bout en bout.
+     * La jonction est EXACTE : 10 m² × 18 € = 180 € = tapis XXL (180 €),
+     * et elle l'est RESTÉE à travers la hausse du 25/11/2026 parce que ses
+     * deux côtés ont été majorés ensemble. `scripts/verifier-grille.py`
+     * la contrôle depuis le 06/12 — c'est une soudure, pas un commentaire.
+     * La courbe est monotone de bout en bout.
      * Ce n'était pas qu'un lissage : un 19 m² se facturait 120 €, soit
      * 6,3 €/m², la moitié de la tranche juste au-dessus.
      */
@@ -164,10 +171,10 @@ export const PRICING = {
      */
     seuilAffichage: 200,
     paliers: [
-      { min: 10, max: 50, prixM2: 12 },
-      { min: 50, max: 200, prixM2: 8 },
-      { min: 200, max: 500, prixM2: 6 },
-      { min: 500, max: null, prixM2: 5 },
+      { min: 10, max: 50, prixM2: 18 },
+      { min: 50, max: 200, prixM2: 12 },
+      { min: 200, max: 500, prixM2: 9 },
+      { min: 500, max: null, prixM2: 7.5 },
     ],
   },
   auto: {
@@ -244,7 +251,8 @@ export const SUPPLEMENTS = {
     raison:
       "nettoyage puis nourrissage avec un produit dédié, sans extraction : le cuir ne se rince pas",
   },
-  /** +40 % — voie humide, pH neutre, eau ≤ 35-40 °C. */
+  /** +50 % — voie humide, pH neutre, eau ≤ 35-40 °C. Le taux vit dans
+   * `rate` ci-dessous ; la table `tapisDelicat` fait foi sur le prix. */
   matiereDelicate: {
     rate: 0.5,
     matieres: ["laine", "berbère noué main"],
@@ -261,23 +269,27 @@ export const SUPPLEMENTS = {
    *
    * ⛔ Pas sur les sièges en volume : à 15-17 €/u, 20 € de supplément est
    *    incohérent.
-   * 🔴 Contrainte qui tient le prix : ≤ 12 min/article (20 € ÷ 110 €/h =
-   *    10,9 min). ⏳ Si l'essai montre 20 min, ce n'est PAS le prix qu'il
-   *    faut monter, c'est l'option qu'il faut abandonner — 37 € dépasserait
-   *    le plafond de nocivité de 25 % du prix de l'article.
+   * 🔴 Contrainte qui tient le prix : ≤ 16 min/article (30 € ÷ 110 €/h =
+   *    16,4 min) depuis la hausse du 25/11/2026. ⏳ Si l'essai dépasse, ce
+   *    n'est PAS le prix qu'il faut monter, c'est l'option qu'il faut
+   *    abandonner — le plafond de nocivité reste 25 % du prix de l'article.
    */
   bouloche: {
-    prix: 20,
+    prix: 30,
     raison: "le rasoir antibouloche retire les peluches : le rendu se voit, il ne se raconte pas",
   },
   /**
    * 🦠 DÉSINFECTION CIBLÉE À LA VAPEUR — 25 €/article, tranchée le 07/10/2026.
    *
    * 🔑 Ce qu'on vend exactement : des ZONES DE CONTACT, jamais une surface
-   * entière. 120 secondes par zone, six zones par article — c'est la mesure
-   * qui donne les 4,9 log₁₀, et c'est elle qui tient le prix
-   * (25 € ÷ 110 €/h = 13,6 min). Un matelas entier « désinfecté » n'est pas
-   * faisable à ce prix.
+   * entière. 120 secondes par zone, SIX zones par article — c'est la mesure
+   * qui donne les 4,9 log₁₀.
+   * 🔴 ET CE SIX EST FIGÉ DEPUIS LE 26/11/2026 : il se dérivait du prix
+   * (25 € ÷ 110 €/h = 13,6 min → six zones) ; à 40 € le plancher en
+   * couvrirait 21,8 min. **On n'en vend pas plus pour autant** — six zones,
+   * c'est ce que le script et les kits annoncent au client (#506). Une
+   * contrainte dure ne se re-dérive plus du prix. Un matelas entier
+   * « désinfecté » n'est pas faisable, et ça n'a rien à voir avec le prix.
    *
    * ⛔ JAMAIS sur : laine, soie, viscose, CUIR, Alcantara, velours acrylique.
    * ⛔ Ni sur les sièges en volume.
@@ -290,7 +302,7 @@ export const SUPPLEMENTS = {
    *    annoncées ici et qualifiées à l'appel.
    */
   vapeur: {
-    prix: 25,
+    prix: 40,
     exclues: ["laine", "soie", "viscose", "cuir", "Alcantara", "velours acrylique"],
     raison:
       "près de 100 °C au contact, sans aucun produit — on traite les zones de contact, pas une surface entière",
@@ -493,13 +505,57 @@ export const NETTOYAGE_GENERAL = {
    *   devis, c'est pour nous ». Le générateur de l'artefact l'exclut et
    *   la NOMME dans `ancres_internes_non_publiees` pour que personne ne
    *   « répare l'oubli ». Ne jamais l'écrire sur une page publique.
-   * · CRÉDIT D'IMPÔT / SAP : CLAUDE.md §0.4, désactivé jusqu'à
-   *   l'agrément. Et mesuré le 11/11 : `crédit d'impôt nettoyage` ne
-   *   renvoie AUCUNE donnée — ce n'est pas une porte d'entrée.
+   * · CRÉDIT D'IMPÔT / SAP : 🔄 AFFICHÉ depuis le 06/12/2026 (Seyffe,
+   *   « je passe par Unipros »), mais à UN SEUL ENDROIT — sous le total
+   *   du tunnel. ⛔ Pas ici, et pas sur cette page : l'éligibilité dépend
+   *   de QUI PAIE, que `/fin-de-chantier` ne demande pas (#191). Et
+   *   mesuré le 11/11 : `crédit d'impôt nettoyage` ne renvoie AUCUNE
+   *   donnée — ce n'est pas une porte d'entrée, donc rien à y gagner en
+   *   SEO. Bornes complètes : CLAUDE.md §0.4.
    * · TEXTILE : il garde sa grille à l'article et n'est JAMAIS noyé dans
    *   le m², sinon on brade le geste le mieux maîtrisé de l'entreprise.
    *   La page renvoie vers /canape, /matelas, /tapis, /moquette.
    */
+} as const
+
+/**
+ * 🔄 CRÉDIT D'IMPÔT / AVANCE IMMÉDIATE — AFFICHÉ DEPUIS LE 06/12/2026.
+ *
+ * Seyffe, 06/12 : « Le crédit d'impôt s'affiche, je passe par Unipros ».
+ * Le verrou qui tenait depuis l'origine du site est levé ; les bornes
+ * sont au §0.4 du CLAUDE.md et viennent de #569.
+ *
+ * 🔑 POURQUOI LE TEXTE VIT ICI ET PAS DANS LE COMPOSANT. Ce n'est pas de
+ *    la mise en page, c'est une phrase à portée juridique et commerciale
+ *    rédigée par Business et validée par Seyffe. La mettre dans le JSX,
+ *    c'est accepter qu'elle soit réécrite par qui retouche un bouton.
+ *    Un prix = un seul endroit ; une promesse aussi.
+ *
+ * ⛔ CE QUE LA PHRASE NE FAIT PAS, ET C'EST VOULU : elle ne divise aucun
+ *    prix, ne raye aucun prix, ne chiffre rien. Le prix affiché reste le
+ *    prix de grille, celui que TOUT LE MONDE paie — l'éligibilité se
+ *    décide au devis, jamais dans la publicité. Elle dit « certaines
+ *    prestations » et « peuvent » parce que c'est vrai : le périmètre SAP
+ *    ne couvre pas tout ce que le tunnel vend.
+ *
+ * 🔒 `affiche` est un DRAPEAU, pas une décoration. Il existe pour que la
+ *    ligne s'éteigne en une ligne de code sans toucher à un seul prix —
+ *    le jour où Unipros s'arrête, où un contrôle tombe, ou simplement où
+ *    Seyffe veut la retirer. Un `revert` du commit de bascule, lui,
+ *    ramènerait aussi l'ancienne grille : ce n'est PAS le même geste.
+ *
+ * 📌 Placement imposé : SOUS le total, détaché du prix, en plus petit —
+ *    arrêté du 17/03/2015 art. 5. ⛔ Jamais dans un titre, un h1, une
+ *    métadonnée, des données structurées, une accroche ou un SMS.
+ */
+export const CREDIT_IMPOT = {
+  affiche: true,
+  texte:
+    "Vous êtes un particulier et c'est pour votre logement ? Certaines prestations " +
+    "d'entretien à domicile peuvent relever de l'avance immédiate du crédit d'impôt : " +
+    "vous ne réglez alors que la moitié, dans la limite du plafond annuel. Une " +
+    "inscription en ligne se fait avant l'intervention. On regarde avec vous ce qui " +
+    "entre dedans.",
 } as const
 
 /** Le €/m² d'un cran, lu dans la grille — pas recopié. */

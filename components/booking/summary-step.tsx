@@ -4,7 +4,7 @@ import { useBooking } from "@/lib/booking-context"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { MapPin, Calendar, Phone } from "lucide-react"
-import { DEPLACEMENT, fraisDeplacement, formatPrice } from "@/lib/pricing"
+import { CREDIT_IMPOT, DEPLACEMENT, fraisDeplacement, formatPrice } from "@/lib/pricing"
 
 export function SummaryStep() {
   const { state, updateField, calculateDiscount, getSubtotal, getDiscountRate, getZoneDeplacement, getForfaits, getDeplacement, getTotalAvecDeplacement } = useBooking()
@@ -122,6 +122,27 @@ export function SummaryStep() {
             </p>
           )}
         </div>
+
+        {/*
+          🔄 CREDIT D'IMPOT — pose le 06/12/2026, go de Seyffe (« Le credit
+          d'impot s'affiche, je passe par Unipros »). Bornes : CLAUDE.md
+          §0.4, texte et placement : #569.
+
+          🔑 HORS du cadre du TOTAL, pas dedans. L'arrete du 17/03/2015
+          art. 5 demande que l'avantage soit DETACHE du prix ; et le
+          mettre dans l'encadre du total le ferait lire comme une
+          composante du montant, ce qu'il n'est pas. Meme motif que la
+          regle d'annonce des supplements : la place dit le statut.
+
+          ⛔ Le texte n'est pas ecrit ici. Il vient de CREDIT_IMPOT.texte
+          (lib/pricing.ts) pour qu'une retouche de mise en page ne puisse
+          pas reecrire une phrase validee par Seyffe.
+        */}
+        {CREDIT_IMPOT.affiche && (
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            {CREDIT_IMPOT.texte}
+          </p>
+        )}
 
         {/* Date & Time */}
         <div className="border-t border-secondary/20 pt-3">

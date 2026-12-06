@@ -303,6 +303,57 @@ def controler(texte_fiche, texte_miroir):
                 NOTES.append(f"{nom} : non trouvé dans la fiche, non contrôlé")
 
 
+# 🔴 LES SOUDURES — AJOUTÉES LE 06/12/2026, ET ELLES NE REGARDENT PAS LA FICHE.
+#
+# 🔑 CE QUE LES 14 CONTRÔLES CI-DESSUS NE PEUVENT PAS VOIR, PAR CONSTRUCTION.
+#    Ils comparent une table de la fiche à une table du site. Le 26/11 la
+#    voie sèche portait 30 €/m² dans la fiche ET 30 €/m² dans le site :
+#    « les deux côtés sont d'accord, et les deux sont faux » (#516). Un
+#    comparateur ne détecte jamais ça. Seule une identité INTERNE le fait.
+#
+# 🔑 POURQUOI CES DEUX-LÀ, ET PAS LES SIX DE #516. Celles-ci gardent une
+#    JONCTION : un article passe du forfait au €/m², et de part et d'autre
+#    du seuil le prix doit être le MÊME. Si la soudure casse, un article
+#    PLUS GRAND coûte MOINS CHER — le défaut exact que la règle du 19/09
+#    a été écrite pour supprimer, et qui est revenu le 25/11 quand la
+#    hausse a majoré les forfaits en enjambant leur taux au m².
+#    ⬜ Les autres identités de #516 sont datées du 23/11 contre la v5.36
+#       et plusieurs de leurs nombres ont bougé depuis : elles ne sont pas
+#       recopiées ici sans être revérifiées une par une.
+def soudures(texte_miroir):
+    """Vérifie les continuités internes au site. Aucune lecture de la fiche."""
+
+    def nombre(motif, nom):
+        m = re.search(motif, texte_miroir)
+        exige(m is not None, f"soudure {nom} : valeur introuvable dans le miroir.")
+        return float(m.group(1))
+
+    # ── ① VOIE SÈCHE : le forfait XXL et le €/m² se rejoignent au seuil ──
+    seuil_sec = nombre(r"tapisSecAuM2: \{ seuilM2: (\d+)", "voie sèche (seuil)")
+    m2_sec = nombre(r"tapisSecAuM2: \{ seuilM2: \d+, prixM2: ([\d.]+)", "voie sèche (€/m²)")
+    xxl_sec = nombre(r"tapisSec: \{[^}]*?xxl: ([\d.]+)", "voie sèche (forfait XXL)")
+    compare(f"Soudure voie sèche : {seuil_sec:.0f} m² x {m2_sec:.0f} EUR/m2",
+            [int(xxl_sec)], [int(seuil_sec * m2_sec)])
+
+    # ── ② MOQUETTE : son 1er palier rejoint le forfait tapis XXL ──
+    seuil_moq = nombre(r"seuilM2: (\d+),\n\s+/\*\*", "moquette (seuil)")
+    m2_moq = nombre(r"\{ min: 10, max: 50, prixM2: ([\d.]+) \}", "moquette (1er palier)")
+    xxl_tapis = nombre(r"  tapis: \{[^}]*?xxl: ([\d.]+)", "tapis (forfait XXL)")
+    compare(f"Soudure moquette : {seuil_moq:.0f} m² x {m2_moq:.0f} EUR/m2",
+            [int(xxl_tapis)], [int(seuil_moq * m2_moq)])
+
+    # ── ③ MOQUETTE : les paliers DESCENDENT, sans exception ──
+    paliers = [float(x) for x in re.findall(r"min: \d+, max: (?:\d+|null), prixM2: ([\d.]+)",
+                                            texte_miroir)]
+    exige(len(paliers) == 4, f"moquette : {len(paliers)} paliers lus, 4 attendus.")
+    decroissants = all(a > b for a, b in zip(paliers, paliers[1:]))
+    if not decroissants:
+        ECARTS.append("moquette")
+        print(f"  🔴 Paliers moquette NON décroissants : {paliers}")
+    else:
+        print(f"  ✓ Paliers moquette décroissants  {paliers}")
+
+
 def autotest():
     """Fait tourner le lecteur sur un cas dont la réponse est connue.
     🔑 Un contrôle qui ne trouve rien n'a pas prouvé qu'il n'y a rien : il a
@@ -345,6 +396,7 @@ if __name__ == "__main__":
     exige(MIROIR.exists(), f"miroir absent : {MIROIR}")
     autotest()
     controler(FICHE.read_text(encoding="utf-8"), MIROIR.read_text(encoding="utf-8"))
+    soudures(MIROIR.read_text(encoding="utf-8"))
 
     for n in NOTES:
         print(f"\n  ⬜ {n}")
