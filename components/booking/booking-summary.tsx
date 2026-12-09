@@ -2,6 +2,7 @@
 
 import { useBooking } from "@/lib/booking-context"
 import { DEPLACEMENT, fraisDeplacement, formatPrice } from "@/lib/pricing"
+import { LigneCreditImpot } from "@/components/booking/ligne-credit-impot"
 
 export function BookingSummary() {
   const { state, calculateDiscount, getSubtotal, getEligibleCount, getDiscountRate, getZoneDeplacement, getForfaits, getDeplacement, getTotalAvecDeplacement } = useBooking()
@@ -129,6 +130,22 @@ export function BookingSummary() {
           <div className="text-3xl font-bold">{totalDu.toFixed(2)} €</div>
           <div className="text-xs text-primary-foreground/60 mt-1">Paiement apres intervention</div>
         </div>
+      )}
+
+      {/*
+        LE PREMIER PRIX DU TUNNEL EST CELUI-CI, en grand écran : c'est donc
+        ici que la ligne du crédit d'impôt accompagne le montant, dès
+        l'étape 2, sans clic (#570, écart 2).
+
+        🔑 Sous l'encadré, jamais dedans — l'avantage reste détaché du
+        prix (arrêté du 17/03/2015 art. 5), et le total au-dessus demeure
+        le prix de grille, ni divisé ni rayé (CLAUDE.md §0.4).
+
+        `aUnPrix` la garde avec son montant : une promesse sans prix en
+        face n'accompagne rien.
+      */}
+      {aUnPrix && state.step < 5 && (
+        <LigneCreditImpot className="mt-3 text-primary-foreground/70" />
       )}
 
       {zone === "paris" && deplacement === 0 && totalDu > 0 && (

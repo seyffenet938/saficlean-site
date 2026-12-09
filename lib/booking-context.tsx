@@ -1,7 +1,15 @@
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode } from "react"
-import { computePack, computeQuote, zoneDepuisCP } from "@/lib/pricing"
+import {
+  computePack,
+  computeQuote,
+  profilClient,
+  zoneDepuisCP,
+  type PourQui,
+  type ProfilClient,
+  type RevenusFrance,
+} from "@/lib/pricing"
 
 export interface SelectedOption {
   id: string // Unique identifier for each item
@@ -46,6 +54,14 @@ export interface BookingState {
   // Moquette specific
   moquetteType: "particulier" | "professionnel" | ""
   moquetteSurface: string
+  /**
+   * « Ce nettoyage, c'est pour… » — posée à l'étape 2, avant le premier
+   * prix (#570). Ces deux champs ne touchent AUCUN montant : ils décident
+   * si la phrase du crédit d'impôt accompagne le prix, et ils voyagent
+   * avec la demande pour que le pipeline ne repose pas la question.
+   */
+  pourQui: PourQui
+  revenusFrance: RevenusFrance
 }
 
 interface BookingContextType {
@@ -66,6 +82,8 @@ interface BookingContextType {
   getForfaits: () => number
   getDeplacement: () => number
   getTotalAvecDeplacement: () => number
+  /** Le profil déduit des deux réponses — jamais recalculé dans un composant. */
+  getProfil: () => ProfilClient
   reset: () => void
 }
 
@@ -86,6 +104,8 @@ const initialState: BookingState = {
   acceptContact: false,
   moquetteType: "",
   moquetteSurface: "",
+  pourQui: "",
+  revenusFrance: "",
 }
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined)
@@ -162,6 +182,15 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const calculateDiscount = () => pack().discount
   const calculateTotal = () => pack().total
 
+  /**
+   * Le profil du client, déduit — jamais saisi tel quel.
+   * La règle vit dans `profilClient` (lib/pricing.ts), au même endroit que
+   * la phrase qu'elle autorise : une promesse et sa condition ne se rangent
+   * pas dans deux fichiers.
+   */
+  const getProfil = () =>
+    profilClient(state.pourQui, state.revenusFrance, state.moquetteType)
+
   const reset = () => {
     setState(initialState)
   }
@@ -185,6 +214,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         getForfaits,
         getDeplacement,
         getTotalAvecDeplacement,
+        getProfil,
         reset,
       }}
     >

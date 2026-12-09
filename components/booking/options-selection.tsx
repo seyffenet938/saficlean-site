@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useBooking, SelectedOption } from "@/lib/booking-context"
+import { PourQuiStep } from "@/components/booking/pour-qui"
 import {
   formatPrice,
   formatPriceSpaced,
@@ -44,6 +45,15 @@ export function OptionsSelectionStep() {
         <h1 className="text-2xl font-bold text-foreground">Precisez vos options</h1>
         <p className="mt-1 text-muted-foreground">Vous pouvez ajouter plusieurs articles par service</p>
       </div>
+
+      {/*
+        « Ce nettoyage, c'est pour… » EN TÊTE DE L'ÉTAPE, avant les cartes
+        d'articles : elles portent des prix, et la ligne du crédit d'impôt
+        doit accompagner le PREMIER d'entre eux (#570, écart 1). Poser la
+        question plus bas reviendrait à montrer un montant sans elle, puis
+        à le corriger — c'est exactement ce que l'écart 1 retire.
+      */}
+      <PourQuiStep />
 
       <div className="space-y-6">
         {state.selectedServices.includes("canape") && (

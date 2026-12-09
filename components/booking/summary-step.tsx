@@ -4,7 +4,8 @@ import { useBooking } from "@/lib/booking-context"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { MapPin, Calendar, Phone } from "lucide-react"
-import { CREDIT_IMPOT, DEPLACEMENT, fraisDeplacement, formatPrice } from "@/lib/pricing"
+import { DEPLACEMENT, fraisDeplacement, formatPrice } from "@/lib/pricing"
+import { LigneCreditImpot } from "@/components/booking/ligne-credit-impot"
 
 export function SummaryStep() {
   const { state, updateField, calculateDiscount, getSubtotal, getDiscountRate, getZoneDeplacement, getForfaits, getDeplacement, getTotalAvecDeplacement } = useBooking()
@@ -138,11 +139,7 @@ export function SummaryStep() {
           (lib/pricing.ts) pour qu'une retouche de mise en page ne puisse
           pas reecrire une phrase validee par Seyffe.
         */}
-        {CREDIT_IMPOT.affiche && (
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            {CREDIT_IMPOT.texte}
-          </p>
-        )}
+        <LigneCreditImpot className="text-muted-foreground" />
 
         {/* Date & Time */}
         <div className="border-t border-secondary/20 pt-3">

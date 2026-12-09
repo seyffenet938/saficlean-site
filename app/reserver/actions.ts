@@ -7,7 +7,7 @@ import {
   type BookingEmailData,
 } from "@/lib/email"
 import { sendBookingToPipeline } from "@/lib/pipeline"
-import { computeQuote, zoneDepuisCP } from "@/lib/pricing"
+import { computeQuote, profilClient, zoneDepuisCP } from "@/lib/pricing"
 
 const SERVICE_NAMES: Record<string, string> = {
   canape: "Canape & Fauteuil",
@@ -88,6 +88,13 @@ export async function submitBooking(bookingState: BookingState) {
         discount,
         total,
         accessInfo: bookingState.accessInfo,
+        profil: profilClient(
+          bookingState.pourQui,
+          bookingState.revenusFrance,
+          bookingState.moquetteType,
+        ),
+        pourQui: bookingState.pourQui,
+        revenusFrance: bookingState.revenusFrance,
       }),
     ])
 

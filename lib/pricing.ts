@@ -558,6 +558,92 @@ export const CREDIT_IMPOT = {
     "entre dedans.",
 } as const
 
+/**
+ * À QUI LA LIGNE EST DUE — la question posée à l'étape 2 du tunnel,
+ * AVANT le premier prix (#570 ; Business, 09/12/2026, sur demande de Seyffe).
+ *
+ * Deux clics au plus. Le second ne se pose que si le premier dit
+ * « mon logement » : c'est la règle des deux conditions de `credit-impot`
+ * §5 — la CATÉGORIE (un geste d'entretien chez soi) et la RÉSIDENCE
+ * (qui paie, et où il déclare).
+ *
+ * 🔑 Pourquoi la question vient AVANT le prix : la ligne doit voyager
+ * avec le premier prix affiché, sans clic, sans repli, sans infobulle. On
+ * ne peut pas annoncer un avantage après avoir montré un montant sans lui.
+ *
+ * ⛔ Le profil ne change AUCUN prix. Il ouvre ou ferme une PHRASE.
+ * Le total reste le prix de grille dans les quatre cas.
+ */
+export type PourQui = "mon-logement" | "loue-ou-gere" | "entreprise" | ""
+export type RevenusFrance = "oui" | "non" | ""
+export type ProfilClient = "eligible" | "non-eligible" | "pro" | "inconnu"
+
+export const QUESTION_POUR_QUI = {
+  titre: "Ce nettoyage, c'est pour :",
+  options: [
+    {
+      valeur: "mon-logement" as const,
+      label: "Mon logement",
+      precision: "j'y habite, j'y entre ou je le quitte",
+    },
+    {
+      valeur: "loue-ou-gere" as const,
+      label: "Un logement que je loue ou que je gère",
+      precision: "",
+    },
+    {
+      valeur: "entreprise" as const,
+      label: "Mon entreprise, une société, une SCI",
+      precision: "",
+    },
+  ],
+  seconde: {
+    titre: "Vous déclarez vos revenus en France ?",
+    oui: "Oui",
+    non: "Non",
+  },
+} as const
+
+/**
+ * Le profil, déduit des deux réponses — et de rien d'autre.
+ *
+ * ⚠️ `moquetteType` est une TROISIÈME déclaration du même fait, posée
+ * depuis bien avant celle-ci et seulement quand la moquette est choisie.
+ * On ne la fusionne pas (elle peut rester vide), mais on refuse qu'elles
+ * se contredisent : un client qui s'est déclaré professionnel là-bas ne
+ * peut pas devenir éligible ici. La contradiction se tranche vers le bas,
+ * jamais vers l'avantage.
+ */
+export function profilClient(
+  pourQui: PourQui,
+  revenusFrance: RevenusFrance,
+  moquetteType: "particulier" | "professionnel" | "" = "",
+): ProfilClient {
+  if (moquetteType === "professionnel") return "pro"
+  if (pourQui === "entreprise") return "pro"
+  if (pourQui === "loue-ou-gere") return "non-eligible"
+  if (pourQui === "mon-logement") {
+    if (revenusFrance === "oui") return "eligible"
+    if (revenusFrance === "non") return "non-eligible"
+    return "inconnu"
+  }
+  return "inconnu"
+}
+
+/**
+ * ✅ LE SEUL TEST QUI AUTORISE LA PHRASE.
+ *
+ * Tout rendu de `CREDIT_IMPOT.texte` passe par ici. Un `profil === "eligible"`
+ * écrit à la main dans un composant rouvrirait la porte à un bailleur le
+ * jour où la règle bouge : la règle vit dans cette fonction, pas dans le JSX.
+ *
+ * ⛔ Au non-éligible et au pro : le prix seul. Pas un mot sur le dispositif,
+ * et surtout pas un « ceci ne vous concerne pas » (#570, écart 4).
+ */
+export function ligneCreditImpotDue(profil: ProfilClient): boolean {
+  return CREDIT_IMPOT.affiche && profil === "eligible"
+}
+
 /** Le €/m² d'un cran, lu dans la grille — pas recopié. */
 function prixM2DuCran(cranId: "entretien" | "remise-a-blanc" | "lourd"): number {
   return NETTOYAGE_GENERAL.niveaux.find((n) => n.id === cranId)!.prixM2

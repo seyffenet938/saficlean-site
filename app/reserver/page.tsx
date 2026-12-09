@@ -16,6 +16,8 @@ import { BookingSummary } from "@/components/booking/booking-summary"
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
 import { submitBooking } from "./actions"
 import { trackBookingStep, trackBookingSubmitted, trackBookingFailed } from "@/lib/analytics"
+import { profilClient } from "@/lib/pricing"
+import { LigneCreditImpot } from "@/components/booking/ligne-credit-impot"
 
 const STEPS = [
   // Le code postal est demandé dès l'étape 1 depuis le 05/10 : il sert le
@@ -28,11 +30,22 @@ const STEPS = [
     const hasMoquette = state.selectedServices.includes("moquette")
     const moquetteValid = !hasMoquette || (state.moquetteType && state.moquetteSurface)
     
+    // « Ce nettoyage, c'est pour… » est posée EN TÊTE de cette étape et
+    // décide si la ligne du crédit d'impôt accompagne le prix (#570, écart 1).
+    // Sans réponse, on ne passe pas : sinon le client atteint l'étape 5 avec
+    // un montant sans qu'on sache si la phrase lui est due — et il est alors
+    // trop tard pour la lui montrer « avec le premier prix ».
+    const profilConnu =
+      profilClient(state.pourQui, state.revenusFrance, state.moquetteType) !== "inconnu"
+
     if (hasMoquetteOnly) {
-      return moquetteValid
+      return Boolean(moquetteValid) && profilConnu
     }
     // Otherwise, need at least one option + moquette fields if moquette is selected
-    return state.selectedOptions.length > 0 || (hasMoquette && moquetteValid)
+    return (
+      Boolean(state.selectedOptions.length > 0 || (hasMoquette && moquetteValid)) &&
+      profilConnu
+    )
   }},
   { id: 3, title: "Date & Heure", validate: (state: any) => state.date && state.timeSlot },
   { id: 4, title: "Coordonnees", validate: (state: any) => 
@@ -223,6 +236,21 @@ function BookingPageContent() {
             {state.step === 3 && <DateTimeSelectionStep />}
             {state.step === 4 && <ContactStep />}
             {state.step === 5 && <SummaryStep />}
+
+            {/*
+              MOBILE UNIQUEMENT. Le panneau d'estimation qui porte la ligne
+              n'existe qu'en grand écran (`hidden lg:block`), et la barre
+              collante du bas est trop courte pour une phrase. Sur téléphone
+              la ligne se pose donc à la suite des prix de l'étape, visible
+              sans clic et sans repli (#570, écart 2).
+
+              Étapes 2 à 4 seulement : à l'étape 5 c'est le récapitulatif qui
+              la porte, sous son TOTAL. La règle tient en une phrase — UNE
+              SEULE LIGNE PAR ÉCRAN, toujours sous un total (CLAUDE.md §0.4).
+            */}
+            {state.step >= 2 && state.step <= 4 && (
+              <LigneCreditImpot className="mt-6 text-muted-foreground lg:hidden" />
+            )}
           </div>
         </div>
       </main>

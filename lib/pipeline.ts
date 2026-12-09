@@ -1,4 +1,5 @@
 import { DEPARTEMENTS_RESERVATION } from "./departements"
+import type { PourQui, ProfilClient, RevenusFrance } from "./pricing"
 
 /**
  * ════════════════════════════════════════════════════════════════════
@@ -41,6 +42,18 @@ export type PipelineBooking = {
   discount: number
   total: number
   accessInfo?: string
+  /**
+   * Le profil déclaré à l'étape 2 (#570, écart 5). Il voyage avec la
+   * demande pour que le pipeline ne repose pas au client une question
+   * à laquelle il vient de répondre.
+   *
+   * ⚠️ C'est une DÉCLARATION, pas une éligibilité constatée. La seconde
+   * condition de `credit-impot` §5 — l'inscription Unipros finalisée —
+   * ne se vérifie pas sur le site et reste entièrement à faire en aval.
+   */
+  profil?: ProfilClient
+  pourQui?: PourQui
+  revenusFrance?: RevenusFrance
 }
 
 /**
@@ -108,6 +121,14 @@ export async function sendBookingToPipeline(
       remise: booking.discount,
       total: booking.total,
       acces: booking.accessInfo ?? "",
+    },
+    // Déclaration du client, pas verdict du site : « inconnu » est une
+    // valeur possible et doit le rester. L'écrire à « non-eligible » par
+    // défaut ferait passer une absence de réponse pour un refus.
+    profil: {
+      valeur: booking.profil ?? "inconnu",
+      pourQui: booking.pourQui ?? "",
+      revenusFrance: booking.revenusFrance ?? "",
     },
   }
 
