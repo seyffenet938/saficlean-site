@@ -32,12 +32,16 @@ export const BOOKING_STEPS: Record<number, string> = {
  * Une étape a été atteinte. À n'appeler qu'une fois par étape et par
  * session (un retour en arrière ne doit pas gonfler le compteur), sinon
  * le taux de passage entre étapes devient faux.
+ *
+ * `logement` : sans lui, on ne sait pas si ceux qui partent après avoir vu le
+ * prix voulaient un logement entier ou un canapé (#550).
  */
-export function trackBookingStep(step: number, articles: number) {
+export function trackBookingStep(step: number, articles: number, logement = false) {
   track("booking_step", {
     step,
     etape: BOOKING_STEPS[step] ?? String(step),
     articles,
+    logement,
   })
 }
 

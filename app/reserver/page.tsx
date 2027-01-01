@@ -183,8 +183,12 @@ function BookingPageContent() {
     if (!initialized) return
     if (stepsTracked.current.has(state.step)) return
     stepsTracked.current.add(state.step)
-    trackBookingStep(state.step, state.selectedOptions.length)
-  }, [state.step, state.selectedOptions.length, initialized])
+    trackBookingStep(
+      state.step,
+      state.selectedOptions.length,
+      state.selectedServices.includes("logement")
+    )
+  }, [state.step, state.selectedOptions.length, state.selectedServices, initialized])
 
   // Chaque étape s'ouvre en haut. Sinon on garde la hauteur de défilement de la
   // précédente : après un logement et ses textiles, l'étape 3 s'ouvrait sur le
