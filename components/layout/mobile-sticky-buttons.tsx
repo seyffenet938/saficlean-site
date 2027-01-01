@@ -12,6 +12,10 @@ export function MobileStickyButtons() {
     return null
   }
 
+  // `/fin-de-chantier` n'a qu'une action : ouvrir la réservation avec « Tout le
+  // logement » déjà choisi (#570, composition du 01/01/2027, question 6).
+  const logement = pathname === "/fin-de-chantier"
+
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 flex md:hidden shadow-[0_-4px_12px_rgba(0,0,0,0.1)]">
       <a
@@ -22,11 +26,11 @@ export function MobileStickyButtons() {
         Appeler
       </a>
       <Link
-        href="/reserver"
+        href={logement ? "/reserver?service=logement" : "/reserver"}
         className="flex flex-1 items-center justify-center gap-2 border-t bg-primary py-4 text-sm font-semibold text-primary-foreground"
       >
         <CalendarDays className="h-5 w-5" />
-        Devis gratuit
+        {logement ? "Voir mon prix" : "Devis gratuit"}
       </Link>
     </div>
   )

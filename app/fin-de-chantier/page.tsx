@@ -214,7 +214,7 @@ export default async function FinDeChantierPage() {
       </nav>
 
       {/* ── Les trois niveaux ──────────────────────────────────── */}
-      <section id="niveaux" className="scroll-mt-16 bg-background px-4 py-12">
+      <section id="niveaux" className="scroll-mt-20 bg-background px-4 py-12">
         <div className="container mx-auto max-w-4xl">
           <h2 className="mb-3 flex items-center gap-3 text-2xl font-bold text-foreground md:text-3xl">
             <Ruler className="h-8 w-8 text-primary" />
@@ -291,7 +291,7 @@ export default async function FinDeChantierPage() {
       </section>
 
       {/* ── Ce qui est compris ─────────────────────────────────── */}
-      <section id="compris" className="scroll-mt-16 bg-muted/30 px-4 py-12">
+      <section id="compris" className="scroll-mt-20 bg-muted/30 px-4 py-12">
         <div className="container mx-auto max-w-4xl">
           {/* Anciennes ancres de la page, gardées pour les liens déjà partagés. */}
           <span id="cuisine" className="block scroll-mt-24" />
@@ -317,7 +317,7 @@ export default async function FinDeChantierPage() {
       </section>
 
       {/* ── Ce qui s'ajoute ────────────────────────────────────── */}
-      <section id="ajouts" className="scroll-mt-16 bg-background px-4 py-12">
+      <section id="ajouts" className="scroll-mt-20 bg-background px-4 py-12">
         <div className="container mx-auto max-w-4xl">
           {/* Anciennes ancres de la page, gardées pour les liens déjà partagés. */}
           <span id="vitrerie" className="block scroll-mt-24" />
@@ -383,7 +383,7 @@ export default async function FinDeChantierPage() {
       </section>
 
       {/* ── Le textile garde sa grille ─────────────────────────── */}
-      <section id="textile" className="scroll-mt-16 bg-muted/30 px-4 py-12">
+      <section id="textile" className="scroll-mt-20 bg-muted/30 px-4 py-12">
         <div className="container mx-auto max-w-4xl">
           <h2 className="mb-3 flex items-center gap-3 text-2xl font-bold text-foreground md:text-3xl">
             <Sofa className="h-8 w-8 text-primary" />
@@ -425,7 +425,7 @@ export default async function FinDeChantierPage() {
       </section>
 
       {/* ── Avant notre passage ────────────────────────────────── */}
-      <section id="avant" className="scroll-mt-16 bg-background px-4 py-12">
+      <section id="avant" className="scroll-mt-20 bg-background px-4 py-12">
         <div className="container mx-auto max-w-4xl">
           <h2 className="mb-6 flex items-center gap-3 text-2xl font-bold text-foreground md:text-3xl">
             <CalendarClock className="h-8 w-8 text-primary" />
