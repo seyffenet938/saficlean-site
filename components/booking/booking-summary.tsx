@@ -27,6 +27,8 @@ export function BookingSummary() {
   const subtotal = getSubtotal()
   const discount = calculateDiscount()
   const eligibleCount = getEligibleCount()
+  // La remise ne touche ni le logement ni les vitres (PACK_RULES.horsAssiette).
+  const surTextiles = state.selectedServices.includes("logement") ? " sur les textiles" : ""
   const discountRate = getDiscountRate()
 
   return (
@@ -75,13 +77,13 @@ export function BookingSummary() {
 
             {eligibleCount > 0 && eligibleCount < 2 && (
               <div className="text-xs text-primary-foreground/70 bg-primary-foreground/10 rounded p-2">
-                Ajoutez {2 - eligibleCount} service{2 - eligibleCount > 1 ? "s" : ""} eligible{2 - eligibleCount > 1 ? "s" : ""} pour -15%
+                Ajoutez {2 - eligibleCount} service{2 - eligibleCount > 1 ? "s" : ""} eligible{2 - eligibleCount > 1 ? "s" : ""} pour -15%{surTextiles}
               </div>
             )}
 
             {eligibleCount === 2 && (
               <div className="text-xs text-green-200 bg-primary-foreground/10 rounded p-2">
-                +1 service eligible = -20%
+                +1 service eligible = -20%{surTextiles}
               </div>
             )}
 

@@ -147,6 +147,10 @@ export function ServiceSelectionStep() {
             Nous intervenons en Ile-de-France uniquement. Appelez-nous au 07 56 88 13 39 :
             selon votre situation, on trouve parfois une solution.
           </p>
+        ) : logement ? (
+          <p className="text-sm text-muted-foreground">
+            Pour tout le logement, le déplacement est compris dans le prix.
+          </p>
         ) : paris ? (
           <p className="text-sm text-muted-foreground">
             Paris : un deplacement de{" "}

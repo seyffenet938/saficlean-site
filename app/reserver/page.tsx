@@ -100,7 +100,9 @@ function MobileTotalBar() {
         <div>
           <div className="text-xs text-primary-foreground/70">
             {state.selectedOptions.length} article{state.selectedOptions.length !== 1 ? "s" : ""}
-            {discount > 0 && (
+            {/* Avec un logement, le taux ne porte que sur les textiles : on
+                montre l'économie en euros, pas un pourcentage du total. */}
+            {discount > 0 && !state.selectedServices.includes("logement") && (
               <span className="ml-2 text-green-200">(-{Math.round(discountRate * 100)}%)</span>
             )}
           </div>
@@ -183,6 +185,16 @@ function BookingPageContent() {
     stepsTracked.current.add(state.step)
     trackBookingStep(state.step, state.selectedOptions.length)
   }, [state.step, state.selectedOptions.length, initialized])
+
+  // Chaque étape s'ouvre en haut. Sinon on garde la hauteur de défilement de la
+  // précédente : après un logement et ses textiles, l'étape 3 s'ouvrait sur le
+  // pied de page, et « Une date à tenir ? » restait hors de l'écran.
+  const etapeAffichee = useRef(state.step)
+  useEffect(() => {
+    if (etapeAffichee.current === state.step) return
+    etapeAffichee.current = state.step
+    window.scrollTo({ top: 0 })
+  }, [state.step])
 
   const handleNext = () => {
     if (state.step < 5) {
