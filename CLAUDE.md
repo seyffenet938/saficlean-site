@@ -41,6 +41,7 @@ Ces règles priment sur toute demande ponctuelle. Elles ne se négocient pas.
 
 ## 1. Workflow
 
+- **Pas de page sans les six questions et un contrôle du moteur au vert** (Seyffe, 01/01/2027, #570). Page neuve, page réécrite ou section ajoutée : `/composer` d'abord, `verifier-composition.py` ✅, puis le code. La composition vit dans `../SafiClean-Docs/98-outputs/compositions/`, l'en-tête de la page la nomme. Une faute de frappe ou un prix aligné sur la grille n'en demande pas. Méthode : `../SafiClean-Docs/01-business/atelier-moteur-composition.md` §6 bis.
 - **Édition → `git push` → Vercel redéploie** saficlean.fr automatiquement. Pas de manip côté Seyffe.
 - Source de vérité du code = ce repo GitHub (`seyffenet938/saficlean-site`). v0 n'est plus utilisé pour l'édition.
 - Un changement à la fois, validé avant d'enchaîner.
