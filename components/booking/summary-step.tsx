@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label"
 import { MapPin, Calendar, Phone } from "lucide-react"
 import { DEPLACEMENT, fraisDeplacement, formatPrice } from "@/lib/pricing"
 import { LigneCreditImpot } from "@/components/booking/ligne-credit-impot"
+import { CONDITION_PRIX_LOGEMENT, libelleEcheance } from "@/lib/logement"
 
 export function SummaryStep() {
   const { state, updateField, calculateDiscount, getSubtotal, getDiscountRate, getZoneDeplacement, getForfaits, getDeplacement, getTotalAvecDeplacement } = useBooking()
@@ -103,6 +104,9 @@ export function SummaryStep() {
             <span className="font-semibold text-foreground">TOTAL</span>
             <span className="text-2xl font-bold text-primary">{total.toFixed(2)} €</span>
           </div>
+          {state.selectedOptions.some((o) => o.type === "logement") && (
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{CONDITION_PRIX_LOGEMENT}</p>
+          )}
           {/*
             Hors Paris le site ne connait pas le montant exact (pas de
             correspondance commune → zone sans geocodage). On le DIT ici,
@@ -155,6 +159,11 @@ export function SummaryStep() {
                 })}
               </p>
               <p className="text-sm text-muted-foreground">{state.timeSlot}</p>
+              {state.echeance && (
+                <p className="text-sm text-muted-foreground">
+                  Date à tenir : {libelleEcheance(state.echeance, state.echeanceDate)}
+                </p>
+              )}
             </div>
           </div>
         </div>

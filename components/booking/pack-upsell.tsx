@@ -103,7 +103,8 @@ export function PackUpsell() {
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             À partir de 2 articles, le Pack Multi-Meubles applique{" "}
-            −{Math.round(PACK_RULES.discounts[2] * 100)} % sur l{"'"}ensemble.
+            −{Math.round(PACK_RULES.discounts[2] * 100)} % sur{" "}
+            {state.selectedServices.includes("logement") ? "ces articles" : "l'ensemble"}.
             Avec un {suggestion.label.toLowerCase()} ({formatPrice(suggestion.price)}), vous
             paieriez{" "}
             <strong className="text-foreground">{formatPrice(avec.total)}</strong> au lieu

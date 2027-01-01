@@ -29,6 +29,8 @@ export interface BookingEmailData {
   discount: number
   total: number
   accessInfo?: string
+  /** Condition du prix sans visite (logement entier) : elle se dit avec le prix. */
+  condition?: string
 }
 
 export async function sendBookingConfirmationToCustomer(data: BookingEmailData) {
@@ -99,6 +101,7 @@ export async function sendBookingConfirmationToCustomer(data: BookingEmailData) 
       <span>${data.total.toFixed(2)} €</span>
     </div>
     <p style="font-size: 12px; margin-top: 12px; opacity: 0.8;">Paiement apres intervention</p>
+    ${data.condition ? `<p style="font-size: 12px; margin-top: 8px; opacity: 0.9;">${data.condition}</p>` : ""}
   </div>
 
   <div style="background: #fef3c7; border-radius: 12px; padding: 16px; margin-bottom: 24px;">

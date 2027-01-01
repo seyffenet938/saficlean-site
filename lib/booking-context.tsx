@@ -4,12 +4,14 @@ import React, { createContext, useContext, useState, ReactNode } from "react"
 import {
   computePack,
   computeQuote,
+  logementSousLeSeuil,
   profilClient,
   zoneDepuisCP,
   type PourQui,
   type ProfilClient,
   type RevenusFrance,
 } from "@/lib/pricing"
+import { lignesLogement, lireSurface, type Echeance, type SaisieLogement } from "@/lib/logement"
 
 export interface SelectedOption {
   id: string // Unique identifier for each item
@@ -62,7 +64,21 @@ export interface BookingState {
    */
   pourQui: PourQui
   revenusFrance: RevenusFrance
+  /**
+   * « Tout le logement » (#550). Saisie brute : les lignes de panier s'en
+   * déduisent dans `majLogement`, jamais à la main dans un composant.
+   */
+  logementSurface: string
+  logementEtat: SaisieLogement["logementEtat"]
+  /** m² de vitres, une seule face. Vide = pas de vitres. */
+  logementVitres: string
+  /** « Une date à tenir ? », étape 3, logement seulement. */
+  echeance: Echeance
+  echeanceDate: string
 }
+
+/** Pourquoi le prix d'un logement ne s'affiche pas encore. `null` = il s'affiche. */
+export type MasquePrix = "profil" | "seuil" | null
 
 interface BookingContextType {
   state: BookingState
@@ -71,6 +87,9 @@ interface BookingContextType {
   addOption: (option: Omit<SelectedOption, "id">) => void
   removeOption: (optionId: string) => void
   basculerVapeur: (id: string, actif: boolean) => void
+  /** Modifie la saisie du logement ET ses lignes de panier, d'un seul geste. */
+  majLogement: (saisie: Partial<SaisieLogement>) => void
+  getMasquePrix: () => MasquePrix
   updateField: (field: keyof BookingState, value: any) => void
   calculateTotal: () => number
   calculateDiscount: () => number
@@ -106,6 +125,11 @@ const initialState: BookingState = {
   moquetteSurface: "",
   pourQui: "",
   revenusFrance: "",
+  logementSurface: "",
+  logementEtat: "",
+  logementVitres: "",
+  echeance: "",
+  echeanceDate: "",
 }
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined)
@@ -127,7 +151,25 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       selectedOptions: prev.selectedServices.includes(service)
         ? prev.selectedOptions.filter((opt) => opt.type !== service && !opt.type.startsWith(`${service}-`))
         : prev.selectedOptions,
+      // Décocher « Tout le logement » efface aussi sa saisie : sinon elle
+      // survivrait sans ligne de panier, et la date à tenir partirait seule.
+      ...(service === "logement" && prev.selectedServices.includes("logement")
+        ? { logementSurface: "", logementEtat: "" as const, logementVitres: "", echeance: "" as const, echeanceDate: "" }
+        : {}),
     }))
+  }
+
+  const majLogement = (saisie: Partial<SaisieLogement>) => {
+    setState((prev) => {
+      const suivant = { ...prev, ...saisie }
+      return {
+        ...suivant,
+        selectedOptions: [
+          ...lignesLogement(suivant),
+          ...prev.selectedOptions.filter((o) => o.type !== "logement" && o.type !== "logement-vitres"),
+        ],
+      }
+    })
   }
 
   const addOption = (option: Omit<SelectedOption, "id">) => {
@@ -191,6 +233,17 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const getProfil = () =>
     profilClient(state.pourQui, state.revenusFrance, state.moquetteType)
 
+  /**
+   * Le prix d'un logement attend deux choses : savoir pour qui il est (la
+   * ligne du crédit d'impôt voyage avec le premier prix), et atteindre le
+   * seuil d'intervention. Sans logement au panier, rien n'est jamais masqué.
+   */
+  const getMasquePrix = (): MasquePrix => {
+    if (!state.selectedOptions.some((o) => o.type === "logement")) return null
+    if (getProfil() === "inconnu") return "profil"
+    return logementSousLeSeuil(state.selectedOptions, lireSurface(state.moquetteSurface)) ? "seuil" : null
+  }
+
   const reset = () => {
     setState(initialState)
   }
@@ -204,6 +257,8 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         addOption,
         removeOption,
         basculerVapeur,
+        majLogement,
+        getMasquePrix,
         updateField,
         calculateTotal,
         calculateDiscount,

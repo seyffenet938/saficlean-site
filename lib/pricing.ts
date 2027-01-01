@@ -209,7 +209,14 @@ export const DUREE_CANAPE: Record<keyof typeof PRICING.canape, string> = {
 
 export const PACK_RULES = {
   minPrice: 40,
-  excluded: ["chaises", "moquette"],
+  excluded: ["chaises", "moquette", "logement", "logement-vitres"],
+  /**
+   * HORS ASSIETTE : ces lignes ne comptent pas pour déclencher le pack, et
+   * la remise ne porte pas dessus non plus. 30_TARIFS §Pack : « nettoyage
+   * général, vitrerie (au m² : le dégressif est déjà dans l'unité) ».
+   * Un logement + deux textiles : −15 % sur les textiles, pas sur le tout.
+   */
+  horsAssiette: ["logement", "logement-vitres"],
   autoCap: 0.1,
   /*
     🔴 v5.0 du 18/10 : le −25 % EST SUPPRIME. Le bareme est desormais
@@ -351,13 +358,36 @@ export const DEPLACEMENT = {
 } as const
 
 /**
+ * 🪟 VITRERIE : l'échelle unique du 16/12/2026 (30_TARIFS, ancre `vitrerie`).
+ * Elle remplace le paquet « 69 € jusqu'à 5 vitres ». On mesure UNE face, le
+ * prix couvre l'intérieur et l'extérieur. Jamais vendue seule.
+ */
+export const VITRERIE = {
+  minimum: 69,
+  taux: 8,
+  jusquaM2: 20,
+  tauxAuDela: 3,
+} as const
+
+/**
+ * 🍳 INTÉRIEUR DU FOUR ET DU FRIGO : en option, jamais dans le m² (Seyffe,
+ * 13/12/2026, ancre `four-frigo`). Prix PAR APPAREIL, selon l'état constaté
+ * sur photos ou sur place : le tunnel l'annonce, il ne le fait pas déclarer.
+ */
+export const FOUR_FRIGO = [
+  { etat: "Propre ou peu sale", prix: 28 },
+  { etat: "Sale : graisse, taches", prix: 55 },
+  { etat: "Très sale : four carbonisé, frigo givré", prix: 83 },
+] as const
+
+/**
  * ════════════════════════════════════════════════════════════════════
  *  🧹 NETTOYAGE GÉNÉRAL — le non-textile, au m², par niveau de salissure
  * ════════════════════════════════════════════════════════════════════
  *
  * Miroir de `30_TARIFS` §Nettoyage général (v5.3, arbitré par Seyffe le
  * 24/10/2026 ; cuisine et pièces d'eau re-dérivées en v5.25 le 10/11).
- * Collationné contre la fiche v5.27 le 12/11/2026.
+ * Collationné le 01/01/2027, dégressif (12/12) et vitrerie (16/12) compris.
  *
  * 🔑 UNE SEULE UNITÉ POUR TOUT LE NON-TEXTILE : LE MÈTRE CARRÉ, PAR
  *    NIVEAU DE SALISSURE. Deux questions suffisent à chiffrer n'importe
@@ -377,16 +407,23 @@ export const DEPLACEMENT = {
  */
 export const NETTOYAGE_GENERAL = {
   /**
-   * ⚠️ PLAT, pas dégressif. Ne pas confondre avec `PRICING.moquette`,
-   * qui est dégressive par surface et porte la règle du mieux-disant.
-   * Ici le prix suit l'ÉTAT, pas la taille.
+   * DÉGRESSIF DE SURFACE (Seyffe, 12/12/2026) : au-delà de `seuilDegressifM2`,
+   * chaque mètre SUPPLÉMENTAIRE se paie au taux du cran en dessous. Marginal
+   * et continu : les 90 premiers m² restent au taux plein, aucun effet de
+   * seuil. Le calcul vit dans `prixLogement`, nulle part ailleurs.
    */
+  seuilDegressifM2: 90,
+  /** La question du tunnel : elle décide du cran, et elle se pose au client. */
+  questionEtat: "La cuisine et la salle de bain sont :",
   niveaux: [
     {
       id: "entretien",
       rang: "①",
       titre: "Entretien",
       prixM2: 5,
+      prixM2AuDela: 5,
+      reponse: "Juste à nettoyer",
+      reponseDetail: "",
       critere: "le logement était tenu — on remet en ordre, on ne décrasse pas",
       pour: "surfaces déjà tenues, remise en ordre",
     },
@@ -395,6 +432,9 @@ export const NETTOYAGE_GENERAL = {
       rang: "②",
       titre: "Remise à blanc",
       prixM2: 8,
+      prixM2AuDela: 5,
+      reponse: "À décrasser",
+      reponseDetail: "gras, calcaire, plinthes noires",
       critere:
         "le logement n'était plus tenu — du gras en cuisine, du calcaire en salle de bain, des plinthes noires",
       pour: "entre deux occupants, préparation avant arrivée",
@@ -404,45 +444,35 @@ export const NETTOYAGE_GENERAL = {
       rang: "③",
       titre: "Lourd",
       prixM2: 12,
+      prixM2AuDela: 8,
+      reponse: "Après travaux ou très encrassées",
+      reponseDetail: "poussière de plâtre, traces",
       critere: "poussière de plâtre, résidus, traces — ou très encrassé",
       pour: "après travaux, fin de chantier, après déménagement",
     },
   ],
   /**
-   * 🔴 LE PLANCHER. En dessous, on ne se déplace pas. Repère marché IDF
-   * relevé le 24/10/2026 : la norme publiée est 125 à 180 € TTC.
+   * LE SEUIL D'INTERVENTION : en dessous, on ne se déplace pas pour du
+   * nettoyage général. C'est un oui ou un non, ⛔ JAMAIS un minimum de
+   * facture (arbitré le 26/11/2026). Sous le seuil, le tunnel ne donne pas de
+   * prix : il propose d'ajouter les vitres ou un textile.
    *
-   * 🔑 CONSÉQUENCE MÉCANIQUE, et elle se dit au client : ce plancher
-   *    atteint d'office `DEPLACEMENT.offertDes`. Sur cette famille le
-   *    déplacement est donc TOUJOURS inclus — ce n'est pas une offre,
-   *    c'est l'effet de deux règles qui se croisent.
+   * 🔑 Il atteint d'office `DEPLACEMENT.offertDes` : sur cette famille le
+   *    déplacement est donc toujours compris.
    */
-  plancher: 150,
+  seuilIntervention: 150,
   /**
-   * 🔴 LES QUATRE FORFAITS DE PIÈCE — ET LEUR RÈGLE DÉPEND DU CRAN
-   *    DEPUIS LE 12/11/2026 (arbitrage Seyffe, « au 3 rentre dans le m2 »,
-   *    `30_TARIFS` v5.30 §pieces-deau).
+   * 🔴 LES QUATRE FORFAITS DE PIÈCE : POUR UNE PIÈCE VENDUE SEULE.
    *
-   * · En ① et ② : la pièce SORT du m². Sa surface ne compte pas dans
-   *   l'assiette, on facture le forfait. Motif : à ces crans une pièce
-   *   d'eau se chiffre par ses ÉQUIPEMENTS — baignoire, joints, VMC — et
-   *   un four reste un four dans un logement tenu.
-   * · En ③ : elle RENTRE dans le m², et le forfait devient un PLANCHER
-   *   par pièce. Motif : après travaux ce qui coûte redevient de la
-   *   SURFACE — poussière de plâtre sur toute la faïence, sol à décaper.
+   * Règle du PÉRIMÈTRE (Seyffe, 24/11/2026, `30_TARIFS` §pieces-deau ; #533) :
+   * sur un LOGEMENT COMPLET, cuisine et pièces d'eau sont DANS le m², au cran
+   * du logement, sans aucune ligne de forfait. Le taux au m² est tout-compris ;
+   * ajouter un forfait les comptait deux fois.
    *
-   * ⛔ JAMAIS un forfait PLUS un m² : c'est l'un OU l'autre, le plus
-   *    élevé des deux. C'est une application de `recouvrement` — deux
-   *    lignes décrivent le même mètre carré, et c'est le mieux-disant
-   *    POUR NOUS qui tranche (l'inverse du plafond de `mieux-disant`).
-   *
-   * 🔑 SANS LE PLANCHER LA RÈGLE SOUS-FACTURERAIT CE QUE LE FORFAIT
-   *    PROTÉGEAIT : un WC de 1,5 m² au ③ donnerait 18 € au lieu de 50.
-   *    Le forfait protège la PETITE pièce, le m² la GRANDE.
-   *
-   * ⚠️ Les seuils de bascule ne sont PAS écrits ici : ils se DÉRIVENT
-   *    (`basculeAuCranLourd`), parce qu'un seuil recopié se désynchronise
-   *    du forfait dont il sort. La fiche les publie arrondis à 0,1 m².
+   * Elles n'en sortent que dans trois cas : pièces vendues seules · pièce PIRE
+   * que le reste · pièce EN PLUS de la typologie. ⛔ Les deux derniers se
+   * CONSTATENT (photo ou sur place) : ni la page ni le tunnel ne les font
+   * déclarer. Il n'y a donc pas de calcul de sortie dans ce fichier.
    */
   forfaitsPieces: [
     { id: "cuisine", label: "Cuisine", prix: 70, couvre: "dégraissage, hotte, plaques, placards, joints" },
@@ -471,16 +501,13 @@ export const NETTOYAGE_GENERAL = {
    *    `nettoyage vitres` vaut 0,11 € du clic — du volume sans acheteurs
    *    (`recherche-mots-cles` §3).
    *
-   * 📌 La vitrerie se vend PAR PAQUET et pas au m² : à 8 €/m² seul, une
-   *    fenêtre de 0,8 m² tombait à 6,40 €, sous tout plancher imaginable.
-   *    Trou trouvé le 28/10 sur un devis réel, et le paquet est RELEVÉ
-   *    (Proprex IDF publie « vitres — 69 € jusqu'à cinq »).
+   * 📌 La vitrerie se chiffre avec `prixVitrerie`, échelle du 16/12/2026.
    */
   ajouts: [
     {
       id: "vitrerie",
       label: "Vitrerie",
-      prix: "69 € jusqu'à 5 vitres, puis 8 €/m²",
+      prix: `${VITRERIE.minimum} € minimum · ${VITRERIE.taux} €/m² jusqu'à ${VITRERIE.jusquaM2} m², ${VITRERIE.tauxAuDela} €/m² au-delà`,
       jamaisSeul: true,
     },
     { id: "volets", label: "Volets — roulant, battant, persienne", prix: "35 € petit · 55 € grand", jamaisSeul: true },
@@ -644,43 +671,35 @@ export function ligneCreditImpotDue(profil: ProfilClient): boolean {
   return CREDIT_IMPOT.affiche && profil === "eligible"
 }
 
-/** Le €/m² d'un cran, lu dans la grille — pas recopié. */
-function prixM2DuCran(cranId: "entretien" | "remise-a-blanc" | "lourd"): number {
-  return NETTOYAGE_GENERAL.niveaux.find((n) => n.id === cranId)!.prixM2
-}
+export type CranLogement = (typeof NETTOYAGE_GENERAL.niveaux)[number]["id"]
 
 /**
- * 🔴 PRIX D'UNE PIÈCE AU FORFAIT, SELON LE CRAN — la règle du 12/11/2026.
+ * PRIX D'UN LOGEMENT COMPLET : surface × cran, dégressif compris.
  *
- * En ① et ② le forfait s'applique et la surface sort de l'assiette du m².
- * En ③ la pièce rentre dans le m², sans jamais descendre sous son forfait.
- * ⛔ Jamais les deux : c'est le plus élevé des deux, pas une addition.
+ * La surface est la surface TOTALE : cuisine et pièces d'eau sont dedans
+ * (règle du périmètre, 24/11/2026). Aucune ligne de forfait ne s'y ajoute.
+ * Repères publiés par la fiche et contrôlés par `verifier-grille.py` :
+ * 120 m² ② = 870 € · 150 m² ③ = 1 560 €.
  *
- * `m2` est optionnel parce que la page publique ne connaît pas la surface
- * (elle ne prend pas de réservation) : sans surface on renvoie le forfait,
- * qui est le prix plancher et donc ce qu'on peut annoncer sans mentir.
+ * Renvoie `null` sans surface exploitable : pas de surface, pas de prix.
  */
-export function prixPiece(
-  forfait: number,
-  cranId: "entretien" | "remise-a-blanc" | "lourd",
-  m2?: number,
-): { prix: number; auM2: boolean } {
-  if (cranId !== "lourd" || m2 === undefined) return { prix: forfait, auM2: false }
-  const auM2 = m2 * prixM2DuCran("lourd")
-  return auM2 > forfait ? { prix: auM2, auM2: true } : { prix: forfait, auM2: false }
+export function prixLogement(m2: number, cran: CranLogement): number | null {
+  if (!Number.isFinite(m2) || m2 <= 0) return null
+  const niveau = NETTOYAGE_GENERAL.niveaux.find((n) => n.id === cran)
+  if (!niveau) return null
+  const seuil = NETTOYAGE_GENERAL.seuilDegressifM2
+  const pleins = Math.min(m2, seuil)
+  const surplus = Math.max(m2 - seuil, 0)
+  return Math.round(pleins * niveau.prixM2 + surplus * niveau.prixM2AuDela)
 }
 
-/**
- * Surface au-delà de laquelle une pièce bascule au m² en ③.
- *
- * 🔑 DÉRIVÉE, JAMAIS SAISIE : c'est forfait ÷ €/m² du ③. Un seuil recopié
- * se désynchronise le jour où le forfait ou le €/m² bouge — et il bougera,
- * le NIVEAU des quatre forfaits est encore ouvert dans la fiche (v5.30).
- * Arrondi à 0,1 m², ce qui redonne exactement les trois seuils publiés par
- * la fiche : 65 € → 5,4 m² · 50 € → 4,2 m² · 70 € → 5,8 m².
- */
-export function basculeAuCranLourd(forfait: number): number {
-  return Math.round((forfait / prixM2DuCran("lourd")) * 10) / 10
+/** Prix des vitres ajoutées à un chantier. `m2` = une seule face. */
+export function prixVitrerie(m2: number): number | null {
+  if (!Number.isFinite(m2) || m2 <= 0) return null
+  const brut =
+    Math.min(m2, VITRERIE.jusquaM2) * VITRERIE.taux +
+    Math.max(m2 - VITRERIE.jusquaM2, 0) * VITRERIE.tauxAuDela
+  return Math.max(VITRERIE.minimum, Math.round(brut))
 }
 
 /**
@@ -972,7 +991,13 @@ export function computePack(items: PackItem[]): PackResult {
           ? PACK_RULES.discounts[2]
           : 0
 
-  let discount = subtotal * discountRate
+  // La remise porte sur son assiette, pas sur le sous-total : un logement au
+  // m² a son propre dégressif (30_TARIFS §L'assiette de la remise).
+  const assiette = items
+    .filter((i) => !(PACK_RULES.horsAssiette as readonly string[]).includes(i.type))
+    .reduce((sum, i) => sum + i.price, 0)
+
+  let discount = assiette * discountRate
 
   // L'intérieur auto compte comme un article, mais plafonne la remise à 10 %
   // de son propre prix (règle métier — cf. 05-tarifs/30_TARIFS.md).
@@ -1132,6 +1157,20 @@ export function computeQuote(
     deplacementSurDevis,
     total: round2(prestations + deplacement),
   }
+}
+
+/**
+ * Un logement est au panier, mais l'ensemble reste sous le seuil
+ * d'intervention : on n'affiche PAS de prix et on ne réserve pas.
+ *
+ * ⛔ Jamais de remontée à 150 € : le seuil décide d'y aller, rien d'autre.
+ * La moquette n'a pas de ligne de prix dans le tunnel (« sur devis ») mais
+ * elle compte ici à son prix de grille : elle paie le déplacement.
+ */
+export function logementSousLeSeuil(items: QuoteItem[], moquetteM2 = 0): boolean {
+  if (!items.some((i) => i.type === "logement")) return false
+  const moquette = prixMoquette(moquetteM2)?.total ?? 0
+  return computeQuote(items).prestations + moquette < NETTOYAGE_GENERAL.seuilIntervention
 }
 
 // ── Catalogues d'affichage (libellés + prix tirés de PRICING) ──

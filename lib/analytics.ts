@@ -42,8 +42,8 @@ export function trackBookingStep(step: number, articles: number) {
 }
 
 /** Réservation envoyée avec succès — le dénominateur de la conversion. */
-export function trackBookingSubmitted(articles: number, total: number) {
-  track("booking_submitted", { articles, total })
+export function trackBookingSubmitted(articles: number, total: number, logement = false) {
+  track("booking_submitted", { articles, total, logement })
 }
 
 /**

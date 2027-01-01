@@ -16,7 +16,8 @@ import { BookingSummary } from "@/components/booking/booking-summary"
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
 import { submitBooking } from "./actions"
 import { trackBookingStep, trackBookingSubmitted, trackBookingFailed } from "@/lib/analytics"
-import { profilClient } from "@/lib/pricing"
+import { logementSousLeSeuil, profilClient } from "@/lib/pricing"
+import { lireSurface } from "@/lib/logement"
 import { LigneCreditImpot } from "@/components/booking/ligne-credit-impot"
 
 const STEPS = [
@@ -37,6 +38,17 @@ const STEPS = [
     // trop tard pour la lui montrer « avec le premier prix ».
     const profilConnu =
       profilClient(state.pourQui, state.revenusFrance, state.moquetteType) !== "inconnu"
+
+    // Un logement se réserve avec sa surface, son état, et au-dessus du seuil
+    // d'intervention. En dessous, l'écran propose d'ajouter vitres ou textile.
+    if (state.selectedServices.includes("logement")) {
+      return (
+        state.selectedOptions.some((o: any) => o.type === "logement") &&
+        !logementSousLeSeuil(state.selectedOptions, lireSurface(state.moquetteSurface)) &&
+        Boolean(moquetteValid) &&
+        profilConnu
+      )
+    }
 
     if (hasMoquetteOnly) {
       return Boolean(moquetteValid) && profilConnu
@@ -65,10 +77,22 @@ function MobileTotalBar() {
   // tunnel. Elle doit porter le total REEL — deplacement compris, donc
   // getTotalAvecDeplacement() et non calculateTotal() — sinon elle contredit
   // le recapitulatif et le montant enregistre. Cf. rect2dipOkBmLmPEH.
-  const { getTotalAvecDeplacement, calculateDiscount, getDiscountRate, state } = useBooking()
+  const { getTotalAvecDeplacement, calculateDiscount, getDiscountRate, getMasquePrix, state } = useBooking()
+  const masque = getMasquePrix()
   const total = getTotalAvecDeplacement()
   const discount = calculateDiscount()
   const discountRate = getDiscountRate()
+
+  // Prix masqué (logement) : la barre ne montre aucun montant, comme le panneau.
+  if (masque) {
+    return (
+      <div className="bg-primary p-3 text-sm text-primary-foreground">
+        {masque === "seuil"
+          ? "Ajoutez les vitres ou un textile, votre prix s'affiche."
+          : "Dites-nous pour qui est ce nettoyage, votre prix s'affiche."}
+      </div>
+    )
+  }
 
   return (
     <div className="bg-primary text-primary-foreground p-3">
@@ -96,7 +120,7 @@ function MobileTotalBar() {
 function BookingPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { state, updateStep, toggleService, addOption, updateField, getTotalAvecDeplacement } = useBooking()
+  const { state, updateStep, toggleService, addOption, updateField, getTotalAvecDeplacement, getMasquePrix } = useBooking()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [initialized, setInitialized] = useState(false)
@@ -138,6 +162,11 @@ function BookingPageContent() {
         }
       }
     }
+    // /fin-de-chantier mène ici avec la porte déjà choisie. On reste à
+    // l'étape 1 : le code postal s'y demande.
+    if (!fromInline && searchParams.get("service") === "logement") {
+      updateField("selectedServices", ["logement"])
+    }
     setInitialized(true)
   }, [searchParams, initialized, state.selectedServices, toggleService, addOption, updateField, updateStep])
 
@@ -176,7 +205,11 @@ function BookingPageContent() {
       if (result.success && result.bookingId) {
         // Le montant mesure doit etre celui qui sera facture, deplacement
         // compris — sinon le CA observe dans Vercel Analytics sous-estime.
-        trackBookingSubmitted(state.selectedOptions.length, getTotalAvecDeplacement())
+        trackBookingSubmitted(
+          state.selectedOptions.length,
+          getTotalAvecDeplacement(),
+          state.selectedServices.includes("logement"),
+        )
         router.push(`/reserver/confirmation?id=${result.bookingId}`)
       } else {
         trackBookingFailed(result.error || "reponse_sans_succes")
@@ -248,7 +281,7 @@ function BookingPageContent() {
               la porte, sous son TOTAL. La règle tient en une phrase — UNE
               SEULE LIGNE PAR ÉCRAN, toujours sous un total (CLAUDE.md §0.4).
             */}
-            {state.step >= 2 && state.step <= 4 && (
+            {state.step >= 2 && state.step <= 4 && !getMasquePrix() && (
               <LigneCreditImpot className="mt-6 text-muted-foreground lg:hidden" />
             )}
           </div>

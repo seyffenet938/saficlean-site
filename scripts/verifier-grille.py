@@ -258,7 +258,44 @@ def controler(texte_fiche, texte_miroir):
     )
     compare("Seuil d'intervention",
             [int(socle.group(1))],
-            champ_du_miroir(texte_miroir, "NETTOYAGE_GENERAL", "plancher", 1))
+            champ_du_miroir(texte_miroir, "NETTOYAGE_GENERAL", "seuilIntervention", 1))
+
+    # ── Dégressif (12/12), vitrerie (16/12), four et frigo (13/12), ajoutés le
+    #    01/01/2027. Cet outil affichait ✅ alors que le site ignorait les deux
+    #    premiers : il ne lisait que la première colonne des taux. Un vert ne
+    #    vaut que pour ce qui est branché ici.
+    au_dela = colonne_de_table(texte_fiche, "## 🧹 Nettoyage général", 3, 3)
+    compare("Général, m² au-delà", au_dela,
+            champ_du_miroir(texte_miroir, "NETTOYAGE_GENERAL", "prixM2AuDela", 3))
+    palier = re.search(r"DÉGRESSIF DE SURFACE.*?Au-delà de \*\*(\d+) m²\*\*", texte_fiche)
+    exige(palier is not None, "seuil du dégressif introuvable dans la fiche")
+    compare("Général, seuil dégressif", [int(palier.group(1))],
+            champ_du_miroir(texte_miroir, "NETTOYAGE_GENERAL", "seuilDegressifM2", 1))
+
+    # Les repères publiés par la fiche, recalculés avec les taux DU SITE.
+    reperes = re.findall(r"\*\*(\d+) m² ([①②③]) = ([\d \u202f\u00a0]+) €\*\*", texte_fiche)
+    exige(len(reperes) >= 2, f"repères du dégressif : {len(reperes)} lus, 2 attendus au moins")
+    plein = champ_du_miroir(texte_miroir, "NETTOYAGE_GENERAL", "prixM2", 3)
+    reduit = champ_du_miroir(texte_miroir, "NETTOYAGE_GENERAL", "prixM2AuDela", 3)
+    seuil = champ_du_miroir(texte_miroir, "NETTOYAGE_GENERAL", "seuilDegressifM2", 1)[0]
+    attendus, calcules = [], []
+    for m2, cran, prix in reperes:
+        m2, k = int(m2), "①②③".index(cran)
+        attendus.append(int(re.sub(r"\D", "", prix)))
+        calcules.append(min(m2, seuil) * plein[k] + max(m2 - seuil, 0) * reduit[k])
+    compare("Général, repères", attendus, calcules)
+
+    vitre = re.search(r"\| \*\*Vitrerie\*\* \| \*\*(\d+) € minimum le passage\*\* · (\d+) €/m² "
+                      r"jusqu'à (\d+) m², (\d+) € au-delà", texte_fiche)
+    exige(vitre is not None, "ligne Vitrerie illisible dans §Ce qui s'ajoute")
+    compare("Vitrerie", [int(x) for x in vitre.groups()],
+            [champ_du_miroir(texte_miroir, "export const VITRERIE", c, 1)[0]
+             for c in ("minimum", "taux", "jusquaM2", "tauxAuDela")])
+
+    four = re.search(r"\| 🆕 `four-frigo` \|.*?\*\*(\d+) / (\d+) / (\d+) €\*\*", texte_fiche)
+    exige(four is not None, "ligne four-frigo illisible dans la table des ancres")
+    compare("Four et frigo", [int(x) for x in four.groups()],
+            champ_du_miroir(texte_miroir, "export const FOUR_FRIGO", "prix", 3))
 
     # 🔴 CONTRÔLE 14 — LES BASCULES DU CRAN ③, AJOUTÉ LE 12/11/2026.
     #
@@ -266,7 +303,8 @@ def controler(texte_fiche, texte_miroir):
     # (« au 3 rentre dans le m2 », fiche v5.30) : en ① et ② la pièce est au
     # forfait, en ③ elle rentre dans le m² avec le forfait pour plancher.
     # Le seuil de bascule n'est donc pas un prix de plus, c'est un QUOTIENT
-    # — forfait ÷ le €/m² du ③ — et la page le DÉRIVE au lieu de le recopier.
+    # — forfait ÷ le €/m² du ③. (Depuis le 01/01/2027 la page ne le montre
+    # plus : cuisine et pièces d'eau sont dans le m², #533.)
     #
     # 🔑 Ce que ce contrôle attrape, et aucun autre : la fiche publie les
     #    quatre seuils en clair (5,4 · 4,2 · 4,2 · 5,8). Le jour où un

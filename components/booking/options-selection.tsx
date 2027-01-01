@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useBooking, SelectedOption } from "@/lib/booking-context"
 import { PourQuiStep } from "@/components/booking/pour-qui"
+import { LogementOptions } from "@/components/booking/logement-options"
 import {
   formatPrice,
   formatPriceSpaced,
@@ -39,11 +40,19 @@ export function OptionsSelectionStep() {
     )
   }
 
+  const logement = state.selectedServices.includes("logement")
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Precisez vos options</h1>
-        <p className="mt-1 text-muted-foreground">Vous pouvez ajouter plusieurs articles par service</p>
+        <h1 className="text-2xl font-bold text-foreground">
+          {logement ? "Votre logement, puis votre prix" : "Precisez vos options"}
+        </h1>
+        <p className="mt-1 text-muted-foreground">
+          {logement
+            ? "La surface et l'état suffisent à calculer le prix"
+            : "Vous pouvez ajouter plusieurs articles par service"}
+        </p>
       </div>
 
       {/*
@@ -56,6 +65,7 @@ export function OptionsSelectionStep() {
       <PourQuiStep />
 
       <div className="space-y-6">
+        {logement && <LogementOptions />}
         {state.selectedServices.includes("canape") && (
           <MultiItemService
             serviceType="canape"

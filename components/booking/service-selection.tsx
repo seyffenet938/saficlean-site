@@ -5,10 +5,17 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { MapPin } from "lucide-react"
 import { codePostalAccepte } from "@/lib/departements"
-import { DEPLACEMENT, formatPrice, PRICING, startingFrom, zoneDepuisCP } from "@/lib/pricing"
+import {
+  DEPLACEMENT,
+  formatPrice,
+  NETTOYAGE_GENERAL,
+  PRICING,
+  startingFrom,
+  zoneDepuisCP,
+} from "@/lib/pricing"
 import { Button } from "@/components/ui/button"
 import { Check } from "lucide-react"
-import { Sofa, BedDouble, Footprints, Armchair, SquareStack, Layers, Car } from "lucide-react"
+import { Sofa, BedDouble, Footprints, Armchair, SquareStack, Layers, Car, Home } from "lucide-react"
 
 const SERVICES = [
   { id: "canape", label: "Canape & Fauteuil", icon: Sofa, minPrice: startingFrom("canape") },
@@ -29,6 +36,8 @@ export function ServiceSelectionStep() {
   const cpComplet = cp.replace(/\D/g, "").length === 5
   const horsZone = cpComplet && !codePostalAccepte(cp)
   const paris = zoneDepuisCP(cp) === "paris"
+  const logement = state.selectedServices.includes("logement")
+  const taux = NETTOYAGE_GENERAL.niveaux.map((n) => n.prixM2)
 
   return (
     <div className="space-y-6">
@@ -36,6 +45,40 @@ export function ServiceSelectionStep() {
         <h1 className="text-2xl font-bold text-foreground">Que souhaitez-vous faire nettoyer ?</h1>
         <p className="mt-1 text-muted-foreground">Selectionnez un ou plusieurs services</p>
       </div>
+
+      {/*
+        LA DEUXIÈME PORTE (#550) : le logement entier, à côté des articles.
+        Texte de la composition du 08/12. ⛔ Jamais « ménage » ici (le-mot).
+        Les deux portes se cumulent : un logement ET un canapé, c'est permis.
+      */}
+      <button
+        type="button"
+        aria-pressed={logement}
+        onClick={() => toggleService("logement")}
+        className={`relative flex w-full items-start gap-4 rounded-xl border-2 p-4 pr-10 text-left transition-all ${
+          logement ? "border-primary bg-primary/5" : "border-secondary/30 bg-background hover:border-primary/50"
+        }`}
+      >
+        {logement && (
+          <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+            <Check className="h-3 w-3 text-primary-foreground" />
+          </span>
+        )}
+        <Home className={`mt-0.5 h-8 w-8 shrink-0 ${logement ? "text-primary" : "text-muted-foreground"}`} />
+        <span className="min-w-0">
+          <span className={`block font-medium ${logement ? "text-primary" : "text-foreground"}`}>
+            Tout le logement
+          </span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            Après des travaux, un déménagement ou une fin de bail, cuisine et salle de bain comprises.
+          </span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            De {Math.min(...taux)} à {Math.max(...taux)} €/m² selon l&apos;état, déplacement compris
+          </span>
+        </span>
+      </button>
+
+      <p className="font-medium text-foreground">Des articles</p>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {SERVICES.map((service) => {

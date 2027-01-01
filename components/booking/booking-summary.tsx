@@ -3,13 +3,17 @@
 import { useBooking } from "@/lib/booking-context"
 import { DEPLACEMENT, fraisDeplacement, formatPrice } from "@/lib/pricing"
 import { LigneCreditImpot } from "@/components/booking/ligne-credit-impot"
+import { CONDITION_PRIX_LOGEMENT, MESSAGE_SOUS_LE_SEUIL } from "@/lib/logement"
 
 export function BookingSummary() {
-  const { state, calculateDiscount, getSubtotal, getEligibleCount, getDiscountRate, getZoneDeplacement, getForfaits, getDeplacement, getTotalAvecDeplacement } = useBooking()
+  const { state, calculateDiscount, getSubtotal, getEligibleCount, getDiscountRate, getZoneDeplacement, getForfaits, getDeplacement, getTotalAvecDeplacement, getMasquePrix } = useBooking()
+  const masque = getMasquePrix()
   const zone = getZoneDeplacement()
   const forfaits = getForfaits()
   const deplacement = getDeplacement()
-  const totalDu = getTotalAvecDeplacement()
+  // Prix masqué : aucun montant nulle part, y compris dans les messages de
+  // déplacement plus bas, qui se déclenchent sur `totalDu`.
+  const totalDu = masque ? 0 : getTotalAvecDeplacement()
 
   // Les services se choisissent a l'etape 1, les options a l'etape 2 : tant que
   // selectedOptions est vide, il n'y a aucun montant a totaliser. Depuis que le
@@ -18,7 +22,7 @@ export function BookingSummary() {
   // « Selectionnez vos services pour voir le prix ». Un prix pour rien, sur
   // l'etape la plus fréquentée. L'annonce precoce du deplacement reste faite,
   // mais par le message sous le champ CP, pas par un total sans contenu.
-  const aUnPrix = state.selectedOptions.length > 0
+  const aUnPrix = state.selectedOptions.length > 0 && !masque
 
   const subtotal = getSubtotal()
   const discount = calculateDiscount()
@@ -29,7 +33,7 @@ export function BookingSummary() {
     <div className="rounded-xl bg-primary text-primary-foreground p-6 w-full">
       <h3 className="font-bold text-lg mb-4">Votre estimation</h3>
 
-      {state.selectedOptions.length > 0 ? (
+      {aUnPrix ? (
         <>
           <div className="space-y-2 mb-4 pb-4 border-b border-primary-foreground/20 max-h-48 overflow-y-auto">
             {state.selectedOptions.map((opt) => (
@@ -90,7 +94,11 @@ export function BookingSummary() {
         </>
       ) : (
         <div className="text-sm text-primary-foreground/70 mb-4 pb-4 border-b border-primary-foreground/20">
-          Selectionnez vos services pour voir le prix
+          {masque === "seuil"
+            ? MESSAGE_SOUS_LE_SEUIL
+            : masque === "profil"
+              ? "Dites-nous pour qui est ce nettoyage, votre prix s'affiche ici."
+              : "Selectionnez vos services pour voir le prix"}
         </div>
       )}
 
@@ -130,6 +138,10 @@ export function BookingSummary() {
           <div className="text-3xl font-bold">{totalDu.toFixed(2)} €</div>
           <div className="text-xs text-primary-foreground/60 mt-1">Paiement apres intervention</div>
         </div>
+      )}
+
+      {aUnPrix && state.selectedOptions.some((o) => o.type === "logement") && (
+        <p className="mt-3 text-xs leading-relaxed text-primary-foreground/70">{CONDITION_PRIX_LOGEMENT}</p>
       )}
 
       {/*

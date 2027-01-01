@@ -8,6 +8,7 @@ import {
 } from "@/lib/email"
 import { sendBookingToPipeline } from "@/lib/pipeline"
 import { computeQuote, profilClient, zoneDepuisCP } from "@/lib/pricing"
+import { CONDITION_PRIX_LOGEMENT, libelleEcheance } from "@/lib/logement"
 
 const SERVICE_NAMES: Record<string, string> = {
   canape: "Canape & Fauteuil",
@@ -16,6 +17,7 @@ const SERVICE_NAMES: Record<string, string> = {
   tapis: "Tapis",
   moquette: "Moquette",
   auto: "Interieur Auto",
+  logement: "Tout le logement",
 }
 
 export async function submitBooking(bookingState: BookingState) {
@@ -43,6 +45,14 @@ export async function submitBooking(bookingState: BookingState) {
       year: "numeric",
     })
 
+    // La date à tenir voyage avec l'accès : c'est le champ libre que les
+    // mails affichent et que WF-RESA-SITE écrit déjà dans Airtable. Un champ
+    // neuf serait ignoré par n8n en silence.
+    const echeance = libelleEcheance(bookingState.echeance, bookingState.echeanceDate)
+    const accessInfo = [bookingState.accessInfo, echeance && `Date à tenir : ${echeance}`]
+      .filter(Boolean)
+      .join(" · ")
+
     // Prepare email data
     const emailData: BookingEmailData = {
       customerName: `${bookingState.firstName} ${bookingState.lastName}`,
@@ -61,7 +71,10 @@ export async function submitBooking(bookingState: BookingState) {
       subtotal,
       discount,
       total,
-      accessInfo: bookingState.accessInfo,
+      accessInfo,
+      condition: bookingState.selectedOptions.some((o) => o.type === "logement")
+        ? CONDITION_PRIX_LOGEMENT
+        : undefined,
     }
 
     // Emails + entrée dans le pipeline, en parallèle et sans dépendance
@@ -87,7 +100,7 @@ export async function submitBooking(bookingState: BookingState) {
         subtotal,
         discount,
         total,
-        accessInfo: bookingState.accessInfo,
+        accessInfo,
         profil: profilClient(
           bookingState.pourQui,
           bookingState.revenusFrance,

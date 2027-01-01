@@ -5,6 +5,8 @@ import { useBooking } from "@/lib/booking-context"
 import { Label } from "@/components/ui/label"
 import { Calendar, Clock } from "lucide-react"
 import { creneauOccupe, type Disponibilites } from "@/lib/disponibilites"
+import { Input } from "@/components/ui/input"
+import { dateTropTardive, ECHEANCES, type Echeance } from "@/lib/logement"
 
 const TIME_SLOTS = ["08h - 10h", "10h - 12h", "12h - 14h", "14h - 16h", "16h - 18h", "18h - 20h"]
 
@@ -64,6 +66,20 @@ export function DateTimeSelectionStep() {
   const estOccupe = (dateISO: string, creneau: string) =>
     dispo.actif && creneauOccupe(dateISO, creneau, dispo.occupes)
 
+  /* ── « Une date à tenir ? », pour un logement entier seulement (#550) ── */
+  const logement = state.selectedServices.includes("logement")
+  const tropTard = (dateISO: string) => dateTropTardive(dateISO, state.echeance, state.echeanceDate)
+
+  const majEcheance = (echeance: Echeance, echeanceDate: string) => {
+    updateField("echeance", echeance)
+    updateField("echeanceDate", echeanceDate)
+    // Un créneau déjà choisi qui tombe après la date à tenir s'efface.
+    if (state.date && dateTropTardive(state.date, echeance, echeanceDate)) {
+      updateField("date", "")
+      updateField("timeSlot", "")
+    }
+  }
+
   /** Une journée dont les six créneaux sont pris n'est pas proposable. */
   const journeeComplete = (dateISO: string) =>
     dispo.actif && TIME_SLOTS.every((c) => estOccupe(dateISO, c))
@@ -91,6 +107,50 @@ export function DateTimeSelectionStep() {
       </div>
 
       <div className="space-y-5">
+        {logement && (
+          <div className="space-y-3 rounded-lg border border-secondary/30 bg-background p-4">
+            <p className="text-sm font-medium text-foreground">Une date à tenir ? (optionnel)</p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {ECHEANCES.map((e) => {
+                const choisi = state.echeance === e.valeur
+                return (
+                  <button
+                    key={e.valeur}
+                    type="button"
+                    aria-pressed={choisi}
+                    onClick={() => (choisi ? majEcheance("", "") : majEcheance(e.valeur, state.echeanceDate))}
+                    className={`rounded-lg border-2 px-3 py-2.5 text-sm transition-all ${
+                      choisi
+                        ? "border-primary bg-primary/5 font-medium text-primary"
+                        : "border-secondary/30 bg-background hover:border-primary/50"
+                    }`}
+                  >
+                    {e.label}
+                  </button>
+                )
+              })}
+            </div>
+            {state.echeance && (
+              <div className="flex items-center gap-2">
+                <Label htmlFor="echeance-date">le</Label>
+                <Input
+                  id="echeance-date"
+                  type="date"
+                  min={formatDateValue(availableDates[0])}
+                  value={state.echeanceDate}
+                  onChange={(e) => majEcheance(state.echeance, e.target.value)}
+                  className="h-12 max-w-[12rem]"
+                />
+              </div>
+            )}
+            {availableDates.every((d) => tropTard(formatDateValue(d))) && (
+              <p className="text-sm text-foreground">
+                Votre date tombe avant notre premier créneau en ligne. Appelez-nous, on regarde avec vous : 07 56 88 13 39.
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Dates - Grid 4 columns on mobile, 14 days */}
         <div className="space-y-2">
           <Label className="flex items-center gap-2">
@@ -102,13 +162,14 @@ export function DateTimeSelectionStep() {
               const dateValue = formatDateValue(date)
               const { weekday, day, month } = formatDateShort(date)
               const isSelected = state.date === dateValue
-              const complet = journeeComplete(dateValue)
+              const tard = tropTard(dateValue)
+              const complet = tard || journeeComplete(dateValue)
               return (
                 <button
                   key={dateValue}
                   type="button"
                   disabled={complet}
-                  title={complet ? "Journee complete" : undefined}
+                  title={tard ? "Après votre date à tenir" : complet ? "Journee complete" : undefined}
                   onClick={() => updateField("date", dateValue)}
                   className={`flex flex-col items-center rounded-lg border-2 px-1.5 py-2 text-sm transition-all ${
                     complet
@@ -131,8 +192,13 @@ export function DateTimeSelectionStep() {
         <div className="space-y-2">
           <Label className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-primary" />
-            Creneau horaire
+            {logement ? "Créneau d'arrivée" : "Creneau horaire"}
           </Label>
+          {logement && (
+            <p className="text-sm text-muted-foreground">
+              C&apos;est l&apos;heure à laquelle on arrive. Un logement entier prend plus de temps qu&apos;un créneau.
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2">
             {TIME_SLOTS.map((slot) => {
               const isSelected = state.timeSlot === slot

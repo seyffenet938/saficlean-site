@@ -120,7 +120,11 @@ export function ContactStep() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="accessInfo">Informations d&apos;acces (optionnel)</Label>
+          <Label htmlFor="accessInfo">
+            {state.selectedServices.includes("logement")
+              ? "Étage, ascenseur, stationnement (optionnel)"
+              : "Informations d'acces (optionnel)"}
+          </Label>
           <Textarea
             id="accessInfo"
             placeholder="Code d'entree, etage, digicode..."
