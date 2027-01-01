@@ -13,10 +13,9 @@ const departments = DEPARTEMENTS.map((d) => ({ code: d.num, name: d.nom })).sort
   (a, b) => a.code.localeCompare(b.code),
 )
 
-export function CTAFinal() {
+/** La zone seule, pour une page qui porte déjà son propre bouton final (`/fin-de-chantier`). */
+export function ZoneIntervention() {
   return (
-    <>
-      {/* Zone d'intervention */}
       <section className="bg-background py-16 lg:py-20">
         <div className="mx-auto max-w-4xl px-4 text-center">
           <span className="mb-4 inline-block text-xs font-semibold uppercase tracking-wider text-primary">
@@ -73,6 +72,13 @@ export function CTAFinal() {
           </p>
         </div>
       </section>
+  )
+}
+
+export function CTAFinal() {
+  return (
+    <>
+      <ZoneIntervention />
 
       {/* CTA Final */}
       <section className="bg-primary py-16 lg:py-20">

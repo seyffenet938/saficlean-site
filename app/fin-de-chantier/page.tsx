@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Phone, Ruler, Sparkles, Square, Layers, Sofa, Check, CalendarCheck } from "lucide-react"
+import { Phone, Ruler, Sparkles, Square, Sofa, Check, CalendarCheck, CalendarClock, Plug, DoorOpen } from "lucide-react"
 // `formatPriceSpaced` et non `formatPrice` sur CETTE page : les montants (69 €)
 // et les prix au m² (5 €/m²) tombent dans le même écran, et « 5€/m² » est
 // illisible. On garde la cohérence DANS la page.
@@ -16,12 +16,16 @@ import {
 import { CONDITION_PRIX_LOGEMENT } from "@/lib/logement"
 import { SocialProof } from "@/components/sections/social-proof"
 import { Testimonials } from "@/components/sections/testimonials"
-import { WhySaficlean } from "@/components/sections/why-saficlean"
-import { CTAFinal } from "@/components/sections/cta-final"
+import { ZoneIntervention } from "@/components/sections/cta-final"
 import { getReviews } from "@/lib/reviews"
 
 /**
  * PAGE « FIN DE CHANTIER » : la situation de logement complet.
+ *
+ * 🧩 LE TEXTE VIENT D'UNE COMPOSITION, PAS D'ICI (#570) :
+ *    `SafiClean-Docs/98-outputs/compositions/2027-01-01_site_fin-de-chantier_page.md`
+ *    (six questions, contrôle du moteur au vert). Pour changer une phrase ou
+ *    l'ordre des sections : recomposer d'abord, corriger la page ensuite.
  *
  * 🔑 UNE PAGE DE SITUATION, PAS UNE PAGE PAR GESTE. Mesuré au Keyword Planner
  *    (`recherche-mots-cles` §1) : `nettoyage vitres` fait du volume à 0,11 € du
@@ -48,6 +52,12 @@ import { getReviews } from "@/lib/reviews"
  * ⛔ VOLONTAIREMENT ABSENTS : le débarras (geste non outillé), la location de
  *    matériel (coût interne), les rideaux, et le crédit d'impôt, qui dépend de
  *    QUI PAIE : cette page ne le demande pas, le tunnel si (CLAUDE.md §0.4).
+ *    Les SOLS DURS au traitement lourd aussi : pas d'ancre dans la grille, et
+ *    un prix qui change sous une certaine surface. Le lavage des sols, lui, est
+ *    dans le m².
+ *
+ * ⛔ UNE SEULE ACTION, « Voir mon prix ». Ne pas remettre `CTAFinal` : son
+ *    bouton ouvre la réservation sans « Tout le logement ».
  */
 
 const TITRE = "Nettoyage fin de chantier et après travaux en Île-de-France"
@@ -76,9 +86,9 @@ export const metadata: Metadata = {
 const ANCRES = [
   { href: "#niveaux", label: "Le prix au m²", icon: Ruler },
   { href: "#compris", label: "Ce qui est compris", icon: Sparkles },
-  { href: "#vitrerie", label: "Vitres et volets", icon: Square },
-  { href: "#murs", label: "Murs et sols", icon: Layers },
+  { href: "#ajouts", label: "Ce qui s'ajoute", icon: Square },
   { href: "#textile", label: "Textile", icon: Sofa },
+  { href: "#avant", label: "Avant notre passage", icon: CalendarClock },
 ]
 
 /** `06-operations/prestations/nettoyage-general.md` §1bis, 13/12/2026. */
@@ -97,6 +107,26 @@ const COMPRIS = [
     piece: "Salle de bain et WC",
     detail:
       "Lavabo, douche ou baignoire, murs de douche et paroi vitrée, WC, robinetterie, miroir, carrelage mural, joints.",
+  },
+]
+
+/** Ce que le client prépare : le tunnel, §2 « à savoir avant de chiffrer », nettoyage-general §2. */
+const AVANT = [
+  {
+    icon: CalendarClock,
+    titre: "Une date à tenir ?",
+    texte:
+      "État des lieux ou arrivée du locataire : indiquez-la en réservant, les créneaux proposés tombent avant.",
+  },
+  {
+    icon: Plug,
+    titre: "L'eau et l'électricité",
+    texte: "Elles doivent marcher sur place. Sinon, appelez-nous avant de réserver.",
+  },
+  {
+    icon: DoorOpen,
+    titre: "Les placards",
+    texte: "Ils se nettoient vides. Le four et le frigo aussi, et le frigo débranché.",
   },
 ]
 
@@ -128,11 +158,10 @@ export default async function FinDeChantierPage() {
   const taux = niveaux.map((n) => n.prixM2)
   const volets = ajouts.find((a) => a.id === "volets")!
   const murs = ajouts.find((a) => a.id === "murs-plafonds")!
-  const sols = ajouts.find((a) => a.id === "sols-durs")!
 
   return (
     <>
-      {/* ── Hero : le texte de la porte, composition du 08/12 ──── */}
+      {/* ── Hero : on fait son cas ─────────────────────────────── */}
       <section className="bg-gradient-to-b from-primary/5 to-background px-4 pt-8 pb-12">
         <div className="container mx-auto max-w-4xl text-center">
           <h1 className="mb-4 text-balance text-3xl font-bold text-foreground md:text-4xl lg:text-5xl">
@@ -151,7 +180,7 @@ export default async function FinDeChantierPage() {
             </a>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
-            {["Prix affiché en ligne", "Déplacement compris", "Paiement après intervention"].map((t) => (
+            {["Prix affiché en ligne", "Cuisine et salle de bain comprises", "Déplacement compris"].map((t) => (
               <span
                 key={t}
                 className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary"
@@ -284,35 +313,24 @@ export default async function FinDeChantierPage() {
               </div>
             ))}
           </div>
-
-          <div className="mt-6 rounded-xl border border-border bg-card p-5">
-            <p className="mb-3 font-semibold text-foreground">En option : l&apos;intérieur du four et du frigo</p>
-            <ul className="space-y-1.5 text-sm">
-              {FOUR_FRIGO.map((f) => (
-                <li key={f.etat} className="flex justify-between gap-4">
-                  <span className="text-muted-foreground">{f.etat}</span>
-                  <span className="whitespace-nowrap font-semibold text-primary">{formatPriceSpaced(f.prix)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Prix par appareil, selon son état. Il doit être vidé, et le frigo débranché, avant notre arrivée.
-            </p>
-          </div>
         </div>
       </section>
 
-      {/* ── Vitres et volets ───────────────────────────────────── */}
-      <section id="vitrerie" className="scroll-mt-16 bg-background px-4 py-12">
+      {/* ── Ce qui s'ajoute ────────────────────────────────────── */}
+      <section id="ajouts" className="scroll-mt-16 bg-background px-4 py-12">
         <div className="container mx-auto max-w-4xl">
+          {/* Anciennes ancres de la page, gardées pour les liens déjà partagés. */}
+          <span id="vitrerie" className="block scroll-mt-24" />
+          <span id="murs" className="block scroll-mt-24" />
           <h2 className="mb-3 flex items-center gap-3 text-2xl font-bold text-foreground md:text-3xl">
             <Square className="h-8 w-8 text-primary" />
-            Vitres et volets
+            Ce qui s&apos;ajoute, si vous en avez besoin
           </h2>
-          {/* Jamais vendus seuls : mesuré, `nettoyage vitres` vaut 0,11 € du clic. */}
+          {/* Vitres et volets jamais vendus seuls : mesuré, `nettoyage vitres` vaut 0,11 € du clic. */}
           <p className="mb-6 text-muted-foreground">
-            Les deux se comptent à part et s&apos;ajoutent à un nettoyage. On ne
-            les fait pas seuls.
+            Les vitres se choisissent dans la réservation. Les volets, les murs,
+            le four et le frigo ne se choisissent pas encore en ligne :
+            appelez-nous, on les ajoute à votre réservation.
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -331,44 +349,41 @@ export default async function FinDeChantierPage() {
               <p className="text-lg font-bold text-primary">{volets.prix}</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Petit = volet de fenêtre, jusqu&apos;à 1,50 m de large. Grand =
-                baie vitrée, porte-fenêtre large, garage.
+                baie vitrée, porte-fenêtre large, garage. On nettoie le tablier,
+                les lames, le coffre et les rails, des deux côtés. On ne touche
+                pas à la mécanique.
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Murs, plafonds, sols durs ──────────────────────────── */}
-      <section id="murs" className="scroll-mt-16 bg-muted/30 px-4 py-12">
-        <div className="container mx-auto max-w-4xl">
-          <h2 className="mb-6 flex items-center gap-3 text-2xl font-bold text-foreground md:text-3xl">
-            <Layers className="h-8 w-8 text-primary" />
-            Murs, plafonds et sols durs
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-border bg-card p-5">
               <p className="mb-2 font-semibold text-foreground">{murs.label}</p>
               <p className="text-lg font-bold text-primary">{murs.prix}</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Les taches sur les murs sont comprises dans le nettoyage. Ce
-                prix est celui du lessivage complet. Grande hauteur ou accès
-                difficile : appelez-nous avant de réserver.
+                Les taches sur les murs sont déjà comprises dans le nettoyage :
+                ce prix est celui du lessivage complet. Un mur à repeindre ne se
+                lessive pas, c&apos;est le travail d&apos;un peintre.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-5">
-              <p className="mb-2 font-semibold text-foreground">{sols.label}</p>
-              <p className="text-lg font-bold text-primary">{sols.prix}</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Un sol dur après travaux demande le traitement lourd : il se
-                compte au niveau ③, matériel compris.
-              </p>
+              <p className="mb-3 font-semibold text-foreground">Intérieur du four et du frigo</p>
+              <ul className="space-y-1.5 text-sm">
+                {FOUR_FRIGO.map((f) => (
+                  <li key={f.etat} className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">{f.etat}</span>
+                    <span className="whitespace-nowrap font-semibold text-primary">{formatPriceSpaced(f.prix)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm text-muted-foreground">Prix par appareil, selon son état.</p>
             </div>
           </div>
+          <p className="mt-6 text-sm text-muted-foreground">
+            Les vitres et les volets s&apos;ajoutent à un nettoyage, on ne les fait pas seuls.
+          </p>
         </div>
       </section>
 
       {/* ── Le textile garde sa grille ─────────────────────────── */}
-      <section id="textile" className="scroll-mt-16 bg-background px-4 py-12">
+      <section id="textile" className="scroll-mt-16 bg-muted/30 px-4 py-12">
         <div className="container mx-auto max-w-4xl">
           <h2 className="mb-3 flex items-center gap-3 text-2xl font-bold text-foreground md:text-3xl">
             <Sofa className="h-8 w-8 text-primary" />
@@ -396,8 +411,42 @@ export default async function FinDeChantierPage() {
               </Link>
             ))}
           </div>
+          {/*
+            Le tunnel prend la surface de moquette, il n'en donne pas le prix :
+            ne pas écrire que le total se recalcule pour elle. Et 30_TARIFS,
+            règle du recouvrement : la moquette porte le sol, le m² du logement
+            ne compte que le reste.
+          */}
+          <p className="mt-6 text-sm text-muted-foreground">
+            La moquette se compte à sa surface : indiquez-la dans la réservation, on vous rappelle avec son prix. Le sol
+            qu&apos;elle couvre n&apos;est pas compté deux fois.
+          </p>
         </div>
       </section>
+
+      {/* ── Avant notre passage ────────────────────────────────── */}
+      <section id="avant" className="scroll-mt-16 bg-background px-4 py-12">
+        <div className="container mx-auto max-w-4xl">
+          <h2 className="mb-6 flex items-center gap-3 text-2xl font-bold text-foreground md:text-3xl">
+            <CalendarClock className="h-8 w-8 text-primary" />
+            Avant notre passage
+          </h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            {AVANT.map((a) => (
+              <div key={a.titre} className="rounded-xl border border-border bg-card p-5">
+                <p className="mb-2 flex items-center gap-2 font-semibold text-foreground">
+                  <a.icon className="h-5 w-5 text-primary" />
+                  {a.titre}
+                </p>
+                <p className="text-sm text-muted-foreground">{a.texte}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <ZoneIntervention />
+      <Testimonials googleReviews={reviews} />
 
       {/* ── Réserver ───────────────────────────────────────────── */}
       <section className="bg-primary px-4 py-14 text-primary-foreground">
@@ -416,10 +465,6 @@ export default async function FinDeChantierPage() {
           </div>
         </div>
       </section>
-
-      <Testimonials googleReviews={reviews} />
-      <WhySaficlean />
-      <CTAFinal />
     </>
   )
 }
