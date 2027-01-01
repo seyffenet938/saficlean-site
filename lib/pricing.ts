@@ -1290,17 +1290,10 @@ export const PACK_EXAMPLES = [
     discounted: applyDiscount(PACK_2_TOTAL, PACK_RULES.discounts[2]) as number | null,
   },
   {
-    articles: "3 articles",
+    articles: "3 articles ou +",
     discount: PACK_RULES.discounts[3],
     label: "Canape 3 places + Matelas 2 places + Tapis moyen",
     full: PACK_3_TOTAL as number | null,
     discounted: applyDiscount(PACK_3_TOTAL, PACK_RULES.discounts[3]) as number | null,
-  },
-  {
-    articles: "4 articles ou +",
-    discount: PACK_RULES.discounts[4],
-    label: "Maximum d'economies",
-    full: null as number | null,
-    discounted: null as number | null,
   },
 ]
