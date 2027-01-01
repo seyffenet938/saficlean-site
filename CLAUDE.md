@@ -16,9 +16,10 @@ Ces règles priment sur toute demande ponctuelle. Elles ne se négocient pas.
    - Si un prix du site diffère de la fiche → **la fiche gagne**, on corrige le site.
    - La fiche est la source ; le site est un affichage de cette source.
 
-2. **Toute modification du site est journalisée dans `../SafiClean-Docs/04-site-web/site-reference.md`.**
-   - Une ligne datée en bas de la fiche : ce qui a changé, pourquoi. Grammaire : 🔄 mise à jour · ✨ ajout · 🔧 correctif · 📝 note · ⚠️ périmé.
-   - Pas de commit de site sans la ligne de changelog correspondante.
+2. **Toute modification du site laisse une trace, et la fiche dit le vrai** (30/12/2026, SafiClean-Docs #502).
+   - Une ligne dans `../SafiClean-Docs/00_JOURNAL.md` et le message du commit : ce qui a changé, pourquoi.
+   - Si le changement rend une ligne de `../SafiClean-Docs/04-site-web/site-reference.md` fausse, on corrige **cette ligne**. Rien ne s'empile plus au bas de la fiche.
+   - Une leçon va dans `../SafiClean-Docs/04-site-web/atelier-site.md` §4.
 
 3. **Ne jamais promettre un service non réalisé.**
    - Interdits tant qu'ils ne sont pas confirmés opérationnels : **rideaux**.
